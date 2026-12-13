@@ -18,6 +18,18 @@ void main() {
     expect(taps, 0);
   });
 
+  testWidgets('a locked wallet button stays visible and says it is locked', (
+    tester,
+  ) async {
+    await pumpComponent(
+      tester,
+      const WmWalletButton(wallet: WmWallet.apple, onPressed: null),
+    );
+
+    expect(find.text('Add to Apple Wallet'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+  });
+
   testWidgets('segments stack at 200% text instead of splitting words', (
     tester,
   ) async {

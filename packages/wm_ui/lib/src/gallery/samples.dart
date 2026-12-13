@@ -54,6 +54,13 @@ final List<GallerySample> gallerySamples = [
       onPressed: null,
     ),
   }),
+  GallerySample('Wallet button', {
+    for (final wallet in WmWallet.values) ...{
+      wallet.label: (_) => WmWalletButton(wallet: wallet, onPressed: _noop),
+      '${wallet.label}, locked': (_) =>
+          WmWalletButton(wallet: wallet, onPressed: null),
+    },
+  }),
   GallerySample('Status chip', {
     'Every status': (_) => const Wrap(
       spacing: WmSpace.sm,
