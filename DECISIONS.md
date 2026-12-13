@@ -2,8 +2,8 @@
 
 A dated log: what was decided, why, and any change of mind.
 
-**Where things stand:** the design system (`packages/wm_ui`) and its gallery are
-done. The app is a shell that opens the gallery. The dashboard is next.
+**Where things stand:** the design system and the dashboard are done. Send, Card
+and Verify identity are placeholder screens. Identity and liveness are next.
 
 ## 13 Dec 2026
 
@@ -14,7 +14,7 @@ done. The app is a shell that opens the gallery. The dashboard is next.
 - **Flutter 3.50.3.** The plan said 3.50.2; this is the latest stable patch.
 - **Riverpod for state, with hand-written providers.** It is familiar, checked at
   compile time, and injects dependencies without a `BuildContext`. No codegen, to
-  keep dependencies down. Only the `ProviderScope` is in place so far.
+  keep dependencies down.
 - **`material_ui` is a dependency** because Material now ships outside the Flutter
   SDK. It is Flutter's own Material library, not a third-party UI kit.
 
@@ -43,10 +43,31 @@ done. The app is a shell that opens the gallery. The dashboard is next.
 - **The gallery opens inside the app as well as on its own.** The brief asks for an
   in-app gallery, so the samples live in `wm_ui` and both apps use them.
 
+### Dashboard
+
+- **One fake API behind every repository.** It returns raw JSON after a delay, so
+  it is the single place to swap for a real backend. `Failed` means no answer
+  arrived; a refusal, such as a wrong code, will be an ordinary value.
+- **Activity is generated from a seed, one page at a time.** Each of the 1,000
+  items depends only on its index and the day, so there is no database and tests
+  always see the same data.
+- **Settings are read from secure storage before the first frame.** Reading them
+  later would flash a hidden balance on screen at launch. The cost is a slightly
+  longer start.
+- **A failed refresh keeps the last account on screen,** marked with the time it
+  was loaded. Only a failed first load shows the full error.
+- **Unknown values from the API fail safe.** An unknown identity status keeps the
+  card locked, and an unknown payment status shows as pending, never paid.
+- **Android backup is off.** The Keystore key isn't backed up, so restored values
+  couldn't be read.
+- **Features don't open each other.** The tab shell owns the routes between them,
+  so the dashboard only says "verify" or "open card".
+
 ### Still open
 
 - The wallet button has a neutral icon until Apple's and Google's official artwork
   is added.
 - The chip, banner and message state each repeat the same tone-to-colour mapping.
   It should move to one place.
-- Nothing has run on a device or emulator yet, and there is no iOS build.
+- Run on an Android 16 emulator only: no physical phone and no iOS build yet.
+- Scrolling and startup haven't been measured in profile mode.
