@@ -63,6 +63,16 @@ and Verify identity are placeholder screens. Identity and liveness are next.
 - **Features don't open each other.** The tab shell owns the routes between them,
   so the dashboard only says "verify" or "open card".
 
+### Testing
+
+- **One golden, of a sheet of four components, in light and dark.** The balance,
+  banner, card tile and button cover the palette, type scale and shapes in a single
+  picture. The dashboard was the main alternative, but it will keep changing as
+  identity and wallet are built, and widget tests already cover its content. The
+  card tile alone never shows the primary green.
+- **Goldens are made and checked on Linux,** because text renders differently on
+  macOS.
+
 ### Still open
 
 - The wallet button has a neutral icon until Apple's and Google's official artwork
