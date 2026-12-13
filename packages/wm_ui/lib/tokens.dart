@@ -1,0 +1,4 @@
+/// Design tokens: colour, type, spacing, radius and motion.
+///
+/// Tokens never import components.
+library;
