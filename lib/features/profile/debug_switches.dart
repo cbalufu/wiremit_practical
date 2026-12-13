@@ -1,0 +1,48 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wm_ui/components.dart';
+import 'package:wm_ui/tokens.dart';
+
+import '../../core/fake_api/fake_api.dart';
+
+/// Puts the fake API into states that are hard to reach by hand. Never built
+/// into a release.
+class DebugSwitches extends ConsumerWidget {
+  const DebugSwitches({super.key, required this.onReload});
+
+  final VoidCallback onReload;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Debug: fake API', style: text.titleMedium),
+        const SizedBox(height: WmSpace.sm),
+        WmSegmentedControl(
+          options: const {
+            FakeApiMode.normal: 'Normal',
+            FakeApiMode.offline: 'Offline',
+            FakeApiMode.noActivity: 'No activity',
+          },
+          selected: ref.watch(fakeApiModeProvider),
+          onChanged: ref.read(fakeApiModeProvider.notifier).select,
+        ),
+        const SizedBox(height: WmSpace.sm),
+        Text(
+          'Pull down on Home to refresh with this setting, or reload to see '
+          'a first launch.',
+          style: text.bodySmall,
+        ),
+        const SizedBox(height: WmSpace.lg),
+        WmButton(
+          label: 'Reload Home',
+          variant: WmButtonVariant.secondary,
+          onPressed: onReload,
+        ),
+      ],
+    );
+  }
+}
