@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Goldens are made on Linux, so they have to be checked on Linux.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Get packages
+        run: |
+          flutter pub get --enforce-lockfile
+          (cd packages/wm_ui && flutter pub get)
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test packages/wm_ui/lib packages/wm_ui/test packages/wm_ui/example/lib
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test the app
+        run: flutter test
+
+      - name: Test wm_ui
+        working-directory: packages/wm_ui
+        run: flutter test

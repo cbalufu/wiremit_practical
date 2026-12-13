@@ -72,9 +72,14 @@ and Verify identity are placeholder screens. Identity and liveness are next.
   card tile alone never shows the primary green.
 - **Goldens are made and checked on Linux,** because text renders differently on
   macOS.
+- **CI checks formatting, analysis and tests on every push,** for the app and
+  `wm_ui`, on Flutter 3.50.3. The version is pinned so a new release can't turn it
+  red. Flutter is cloned from its own repository rather than through a third-party
+  action. It doesn't build the app, to keep it quick.
 
 ### Still open
 
+- CI hasn't run on GitHub yet: the repo isn't there.
 - The wallet button has a neutral icon until Apple's and Google's official artwork
   is added.
 - The chip, banner and message state each repeat the same tone-to-colour mapping.
