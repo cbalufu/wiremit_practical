@@ -2,3 +2,5 @@
 ///
 /// Tokens never import components.
 library;
+
+export 'src/tokens/colors.dart';
