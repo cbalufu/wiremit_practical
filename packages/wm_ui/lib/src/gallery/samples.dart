@@ -82,6 +82,22 @@ final List<GallerySample> gallerySamples = [
       ],
     ),
   }),
+  GallerySample('Card tile', {
+    'Active': (_) => const WmCardTile(
+      name: 'Wiremit Visa',
+      last4: '4417',
+      status: WmStatusChip.active(),
+      onTap: _noop,
+    ),
+    'Locked': (_) => const WmCardTile(
+      name: 'Wiremit Visa',
+      last4: '4417',
+      status: WmStatusChip(label: 'Locked', tone: WmTone.neutral),
+      onTap: _noop,
+    ),
+    'Not tappable': (_) =>
+        const WmCardTile(name: 'Wiremit Visa', last4: '4417'),
+  }),
   GallerySample('Segmented control', {
     'Two options': (_) => const _SegmentSample(['Light', 'Dark']),
     'Three options': (_) =>
