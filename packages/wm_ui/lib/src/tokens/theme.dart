@@ -52,6 +52,30 @@ abstract final class WmTheme {
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: c.surfaceMuted,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? c.primary
+                : c.textSecondary,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => WmType.caption.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? c.primary
+                : c.textSecondary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: c.primary,
+        refreshBackgroundColor: c.surface,
+      ),
       focusColor: c.primary.withValues(alpha: 0.16),
     );
   }
