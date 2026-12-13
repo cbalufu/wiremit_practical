@@ -98,12 +98,61 @@ final List<GallerySample> gallerySamples = [
     'Not tappable': (_) =>
         const WmCardTile(name: 'Wiremit Visa', last4: '4417'),
   }),
+  GallerySample('List row', {
+    'Activity': (_) => const _Panel(
+      children: [
+        WmListRow(
+          initials: 'TM',
+          title: 'Tariro M.',
+          subtitle: 'Today, 08:12',
+          amount: 'USD 100.00',
+          status: WmStatusChip.paid(),
+          onTap: _noop,
+        ),
+        Divider(),
+        WmListRow(
+          initials: 'CN',
+          title: 'Chipo N.',
+          subtitle: 'Yesterday',
+          amount: 'USD 45.00',
+          status: WmStatusChip.pending(),
+          onTap: _noop,
+        ),
+        Divider(),
+        WmListRow(
+          initials: 'ZE',
+          title: 'ZESA token for the house in Mutare',
+          subtitle: 'Monday',
+          amount: 'USD 20.00',
+          status: WmStatusChip.failed(),
+          onTap: _noop,
+        ),
+      ],
+    ),
+  }),
   GallerySample('Segmented control', {
     'Two options': (_) => const _SegmentSample(['Light', 'Dark']),
     'Three options': (_) =>
         const _SegmentSample(['Passport', 'National ID', 'Licence']),
   }),
 ];
+
+class _Panel extends StatelessWidget {
+  const _Panel({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: context.wmColors.surface,
+    borderRadius: WmRadius.card,
+    clipBehavior: Clip.antiAlias,
+    child: SizedBox(
+      width: double.infinity,
+      child: Column(children: children),
+    ),
+  );
+}
 
 class _AmountSample extends StatefulWidget {
   const _AmountSample();
