@@ -1,0 +1,59 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wire/core/fake_api/fake_api.dart';
+import 'package:wire/core/fake_api/seeded_activity.dart';
+import 'package:wire/core/result/result.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final now = DateTime(2026, 12, 14, 8, 37);
+
+  FakeApi api([FakeApiMode mode = FakeApiMode.normal]) => FakeApi(
+    bundle: rootBundle,
+    now: () => now,
+    mode: () => mode,
+    delay: Duration.zero,
+  );
+
+  List<Map<String, Object?>> rows(Result<List<Map<String, Object?>>> result) =>
+      (result as Ok<List<Map<String, Object?>>>).value;
+
+  test('activity is the same every time', () {
+    for (final index in [0, 7, 999]) {
+      expect(seededActivity(index, now: now), seededActivity(index, now: now));
+    }
+  });
+
+  test('all 1,000 items run newest first, none in the future', () {
+    final times = [
+      for (var i = 0; i < seededActivityCount; i++)
+        DateTime.parse(seededActivity(i, now: now)['occurred_at']! as String),
+    ];
+
+    expect(times.first.isAfter(now), isFalse);
+    for (var i = 1; i < times.length; i++) {
+      expect(times[i].isBefore(times[i - 1]), isTrue, reason: 'item $i');
+    }
+  });
+
+  test('pages join up and stop at the end', () async {
+    final first = rows(await api().getActivity(offset: 0, limit: 50));
+    final second = rows(await api().getActivity(offset: 50, limit: 50));
+    final last = rows(await api().getActivity(offset: 980, limit: 50));
+
+    expect(first, hasLength(50));
+    expect(second.first['id'], 'txn_0050');
+    expect(last, hasLength(20));
+  });
+
+  test('offline, every call fails', () async {
+    final offline = api(FakeApiMode.offline);
+
+    expect(await offline.getDashboard(), isA<Failed<Object?>>());
+    expect(
+      await offline.getActivity(offset: 0, limit: 50),
+      isA<Failed<Object?>>(),
+    );
+  });
+}

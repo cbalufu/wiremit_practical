@@ -1,0 +1,16 @@
+{
+  "customer": {
+    "first_name": "Rudo",
+    "last_name": "Moyo"
+  },
+  "balance": {
+    "currency": "USD",
+    "minor_units": 124050
+  },
+  "card": {
+    "name": "Wiremit Visa",
+    "last4": "4417",
+    "expiry": "08/29"
+  },
+  "identity_status": "not_started"
+}
