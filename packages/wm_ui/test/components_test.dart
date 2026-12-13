@@ -34,6 +34,25 @@ void main() {
     expect(find.bySemanticsLabel('Available balance, Hidden'), findsOneWidget);
   });
 
+  testWidgets('the code input keeps only digits and completes at six', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final completed = <String>[];
+    await pumpComponent(
+      tester,
+      WmCodeInput(controller: controller, onCompleted: completed.add),
+    );
+
+    await tester.enterText(find.byType(TextField), '42a8');
+    expect(controller.text, '428');
+    expect(completed, isEmpty);
+
+    await tester.enterText(find.byType(TextField), '4281 9377');
+    expect(completed, ['428193']);
+  });
+
   testWidgets('a locked wallet button stays visible and says it is locked', (
     tester,
   ) async {

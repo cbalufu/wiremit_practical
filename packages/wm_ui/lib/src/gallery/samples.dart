@@ -135,6 +135,15 @@ final List<GallerySample> gallerySamples = [
     'Three options': (_) =>
         const _SegmentSample(['Passport', 'National ID', 'Licence']),
   }),
+  GallerySample('Code input', {
+    'Empty': (_) => const _CodeSample(),
+    'Partly filled': (_) => const _CodeSample(code: '428'),
+    'Error': (_) => const _CodeSample(
+      code: '000000',
+      error: 'That code didn\'t work. We\'ve sent a new one.',
+    ),
+    'Disabled': (_) => const _CodeSample(code: '428193', enabled: false),
+  }),
 ];
 
 class _Panel extends StatelessWidget {
@@ -191,5 +200,33 @@ class _SegmentSampleState extends State<_SegmentSample> {
     options: widget.labels.asMap(),
     selected: _selected,
     onChanged: (index) => setState(() => _selected = index),
+  );
+}
+
+class _CodeSample extends StatefulWidget {
+  const _CodeSample({this.code = '', this.error, this.enabled = true});
+
+  final String code;
+  final String? error;
+  final bool enabled;
+
+  @override
+  State<_CodeSample> createState() => _CodeSampleState();
+}
+
+class _CodeSampleState extends State<_CodeSample> {
+  late final _controller = TextEditingController(text: widget.code);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => WmCodeInput(
+    controller: _controller,
+    errorText: widget.error,
+    enabled: widget.enabled,
   );
 }
