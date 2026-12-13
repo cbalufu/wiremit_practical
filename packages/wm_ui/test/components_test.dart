@@ -65,6 +65,12 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
   });
 
+  testWidgets('skeletons stay still with reduced motion on', (tester) async {
+    await pumpComponent(tester, const WmSkeleton(), reduceMotion: true);
+
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
   testWidgets('the camera frame names the missing corner', (tester) async {
     await pumpComponent(
       tester,

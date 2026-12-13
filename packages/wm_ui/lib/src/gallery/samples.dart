@@ -184,6 +184,41 @@ final List<GallerySample> gallerySamples = [
       message: 'You\'re offline. This is your account as it was at 08:12.',
     ),
   }),
+  GallerySample('Loading, empty and error', {
+    'Loading': (_) => const WmSkeletonGroup(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          WmSkeleton(width: 120),
+          SizedBox(height: WmSpace.sm),
+          WmSkeleton(width: 220, height: 32),
+        ],
+      ),
+    ),
+    'Empty': (_) => const _Panel(
+      children: [
+        WmMessageState(
+          icon: Icons.arrow_upward,
+          title: 'No activity yet',
+          message: 'When you send or receive money, it shows up here.',
+          actionLabel: 'Send money',
+          onAction: _noop,
+        ),
+      ],
+    ),
+    'Error': (_) => const _Panel(
+      children: [
+        WmMessageState(
+          icon: Icons.warning_amber_outlined,
+          tone: WmTone.warning,
+          title: 'We couldn\'t load your account',
+          message: 'Check your connection, then try again. Your money is safe.',
+          actionLabel: 'Try again',
+          onAction: _noop,
+        ),
+      ],
+    ),
+  }),
 ];
 
 class _Panel extends StatelessWidget {
