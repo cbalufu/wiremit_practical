@@ -65,6 +65,21 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
   });
 
+  testWidgets('the camera frame names the missing corner', (tester) async {
+    await pumpComponent(
+      tester,
+      const WmCameraFrame(
+        found: {WmCorner.topLeft, WmCorner.topRight, WmCorner.bottomRight},
+        child: SizedBox(),
+      ),
+    );
+
+    expect(
+      find.bySemanticsLabel('Camera. Missing bottom-left corner'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('segments stack at 200% text instead of splitting words', (
     tester,
   ) async {

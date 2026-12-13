@@ -144,6 +144,17 @@ final List<GallerySample> gallerySamples = [
     ),
     'Disabled': (_) => const _CodeSample(code: '428193', enabled: false),
   }),
+  GallerySample('Camera frame', {
+    'Nothing found': (_) => const WmCameraFrame(child: _CameraStandIn()),
+    'Three corners found': (_) => const WmCameraFrame(
+      found: {WmCorner.topLeft, WmCorner.topRight, WmCorner.bottomRight},
+      child: _CameraStandIn(),
+    ),
+    'Ready': (_) => WmCameraFrame(
+      found: WmCorner.values.toSet(),
+      child: const _CameraStandIn(),
+    ),
+  }),
 ];
 
 class _Panel extends StatelessWidget {
@@ -228,5 +239,17 @@ class _CodeSampleState extends State<_CodeSample> {
     controller: _controller,
     errorText: widget.error,
     enabled: widget.enabled,
+  );
+}
+
+class _CameraStandIn extends StatelessWidget {
+  const _CameraStandIn();
+
+  @override
+  Widget build(BuildContext context) => const ColoredBox(
+    color: Color(0xFF1F2937),
+    child: Center(
+      child: Icon(Icons.badge_outlined, color: Colors.white54, size: 72),
+    ),
   );
 }

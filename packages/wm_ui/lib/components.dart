@@ -3,6 +3,7 @@ library;
 
 export 'src/components/amount_display.dart';
 export 'src/components/button.dart';
+export 'src/components/camera_frame.dart';
 export 'src/components/card_tile.dart';
 export 'src/components/code_input.dart';
 export 'src/components/list_row.dart';
