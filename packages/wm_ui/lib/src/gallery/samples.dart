@@ -61,6 +61,14 @@ final List<GallerySample> gallerySamples = [
           WmWalletButton(wallet: wallet, onPressed: null),
     },
   }),
+  GallerySample('Amount display', {
+    'Tap the eye to hide it': (_) => const _AmountSample(),
+    'Very long amount': (_) => const WmAmountDisplay(
+      currency: 'USD',
+      amount: '1,234,567,890.50',
+      label: 'Available balance',
+    ),
+  }),
   GallerySample('Status chip', {
     'Every status': (_) => const Wrap(
       spacing: WmSpace.sm,
@@ -80,6 +88,26 @@ final List<GallerySample> gallerySamples = [
         const _SegmentSample(['Passport', 'National ID', 'Licence']),
   }),
 ];
+
+class _AmountSample extends StatefulWidget {
+  const _AmountSample();
+
+  @override
+  State<_AmountSample> createState() => _AmountSampleState();
+}
+
+class _AmountSampleState extends State<_AmountSample> {
+  var _hidden = false;
+
+  @override
+  Widget build(BuildContext context) => WmAmountDisplay(
+    currency: 'USD',
+    amount: '1,240.50',
+    label: 'Available balance',
+    hidden: _hidden,
+    onToggleHidden: () => setState(() => _hidden = !_hidden),
+  );
+}
 
 class _SegmentSample extends StatefulWidget {
   const _SegmentSample(this.labels);

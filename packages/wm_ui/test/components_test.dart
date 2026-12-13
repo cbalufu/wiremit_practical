@@ -18,6 +18,22 @@ void main() {
     expect(taps, 0);
   });
 
+  testWidgets('a hidden amount is not on screen or read aloud', (tester) async {
+    await pumpComponent(
+      tester,
+      const WmAmountDisplay(
+        currency: 'USD',
+        amount: '1,240.50',
+        label: 'Available balance',
+        hidden: true,
+      ),
+    );
+
+    expect(find.textContaining('1,240.50'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('1,240.50')), findsNothing);
+    expect(find.bySemanticsLabel('Available balance, Hidden'), findsOneWidget);
+  });
+
   testWidgets('a locked wallet button stays visible and says it is locked', (
     tester,
   ) async {

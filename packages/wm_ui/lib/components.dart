@@ -1,6 +1,7 @@
 /// The Wiremit component library. Every component reads from `tokens.dart`.
 library;
 
+export 'src/components/amount_display.dart';
 export 'src/components/button.dart';
 export 'src/components/segmented_control.dart';
 export 'src/components/status_chip.dart';
