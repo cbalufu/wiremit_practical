@@ -5,3 +5,4 @@ library;
 
 export 'src/tokens/colors.dart';
 export 'src/tokens/dimensions.dart';
+export 'src/tokens/typography.dart';
