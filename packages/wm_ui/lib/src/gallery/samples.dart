@@ -99,35 +99,43 @@ final List<GallerySample> gallerySamples = [
         const WmCardTile(name: 'Wiremit Visa', last4: '4417'),
   }),
   GallerySample('List row', {
-    'Activity': (_) => const _Panel(
-      children: [
-        WmListRow(
-          initials: 'TM',
-          title: 'Tariro M.',
-          subtitle: 'Today, 08:12',
-          amount: 'USD 100.00',
-          status: WmStatusChip.paid(),
-          onTap: _noop,
-        ),
-        Divider(),
-        WmListRow(
-          initials: 'CN',
-          title: 'Chipo N.',
-          subtitle: 'Yesterday',
-          amount: 'USD 45.00',
-          status: WmStatusChip.pending(),
-          onTap: _noop,
-        ),
-        Divider(),
-        WmListRow(
-          initials: 'ZE',
-          title: 'ZESA token for the house in Mutare',
-          subtitle: 'Monday',
-          amount: 'USD 20.00',
-          status: WmStatusChip.failed(),
-          onTap: _noop,
-        ),
-      ],
+    'Activity': (_) => const WmPanel(
+      child: Column(
+        children: [
+          WmListRow(
+            initials: 'TM',
+            title: 'Tariro M.',
+            subtitle: 'Today, 08:12',
+            amount: 'USD 100.00',
+            status: WmStatusChip.paid(),
+            onTap: _noop,
+          ),
+          Divider(),
+          WmListRow(
+            initials: 'CN',
+            title: 'Chipo N.',
+            subtitle: 'Yesterday',
+            amount: 'USD 45.00',
+            status: WmStatusChip.pending(),
+            onTap: _noop,
+          ),
+          Divider(),
+          WmListRow(
+            initials: 'ZE',
+            title: 'ZESA token for the house in Mutare',
+            subtitle: 'Monday',
+            amount: 'USD 20.00',
+            status: WmStatusChip.failed(),
+            onTap: _noop,
+          ),
+        ],
+      ),
+    ),
+  }),
+  GallerySample('Panel', {
+    'With padding': (_) => const WmPanel(
+      padding: EdgeInsets.all(WmSpace.lg),
+      child: Text('Anything can go in here.', style: WmType.body),
     ),
   }),
   GallerySample('Segmented control', {
@@ -195,48 +203,27 @@ final List<GallerySample> gallerySamples = [
         ],
       ),
     ),
-    'Empty': (_) => const _Panel(
-      children: [
-        WmMessageState(
-          icon: Icons.arrow_upward,
-          title: 'No activity yet',
-          message: 'When you send or receive money, it shows up here.',
-          actionLabel: 'Send money',
-          onAction: _noop,
-        ),
-      ],
+    'Empty': (_) => const WmPanel(
+      child: WmMessageState(
+        icon: Icons.arrow_upward,
+        title: 'No activity yet',
+        message: 'When you send or receive money, it shows up here.',
+        actionLabel: 'Send money',
+        onAction: _noop,
+      ),
     ),
-    'Error': (_) => const _Panel(
-      children: [
-        WmMessageState(
-          icon: Icons.warning_amber_outlined,
-          tone: WmTone.warning,
-          title: 'We couldn\'t load your account',
-          message: 'Check your connection, then try again. Your money is safe.',
-          actionLabel: 'Try again',
-          onAction: _noop,
-        ),
-      ],
+    'Error': (_) => const WmPanel(
+      child: WmMessageState(
+        icon: Icons.warning_amber_outlined,
+        tone: WmTone.warning,
+        title: 'We couldn\'t load your account',
+        message: 'Check your connection, then try again. Your money is safe.',
+        actionLabel: 'Try again',
+        onAction: _noop,
+      ),
     ),
   }),
 ];
-
-class _Panel extends StatelessWidget {
-  const _Panel({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: context.wmColors.surface,
-    borderRadius: WmRadius.card,
-    clipBehavior: Clip.antiAlias,
-    child: SizedBox(
-      width: double.infinity,
-      child: Column(children: children),
-    ),
-  );
-}
 
 class _AmountSample extends StatefulWidget {
   const _AmountSample();
