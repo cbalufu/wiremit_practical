@@ -9,4 +9,5 @@ export 'src/components/code_input.dart';
 export 'src/components/list_row.dart';
 export 'src/components/segmented_control.dart';
 export 'src/components/status_chip.dart';
+export 'src/components/step_indicator.dart';
 export 'src/components/wallet_button.dart';

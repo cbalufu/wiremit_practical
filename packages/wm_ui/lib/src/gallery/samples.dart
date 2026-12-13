@@ -155,6 +155,10 @@ final List<GallerySample> gallerySamples = [
       child: const _CameraStandIn(),
     ),
   }),
+  GallerySample('Step indicator', {
+    for (var step = 1; step <= 3; step++)
+      'On step $step': (_) => WmStepIndicator(current: step, total: 3),
+  }),
 ];
 
 class _Panel extends StatelessWidget {
