@@ -2,6 +2,7 @@
 library;
 
 export 'src/components/amount_display.dart';
+export 'src/components/banner.dart';
 export 'src/components/button.dart';
 export 'src/components/camera_frame.dart';
 export 'src/components/card_tile.dart';

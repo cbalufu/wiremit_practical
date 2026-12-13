@@ -159,6 +159,31 @@ final List<GallerySample> gallerySamples = [
     for (var step = 1; step <= 3; step++)
       'On step $step': (_) => WmStepIndicator(current: step, total: 3),
   }),
+  GallerySample('Banner', {
+    'Warning, with action': (_) => const WmBanner(
+      icon: Icons.lock_outline,
+      message: 'Verify your identity to unlock your card',
+      actionLabel: 'Verify',
+      onAction: _noop,
+    ),
+    'Success': (_) => const WmBanner(
+      icon: Icons.check,
+      tone: WmTone.success,
+      message: 'You\'re verified. Your card is unlocked.',
+    ),
+    'Error': (_) => const WmBanner(
+      icon: Icons.error_outline,
+      tone: WmTone.error,
+      message: 'We couldn\'t verify you today.',
+      actionLabel: 'Contact support',
+      onAction: _noop,
+    ),
+    'Offline': (_) => const WmBanner(
+      icon: Icons.cloud_off_outlined,
+      tone: WmTone.neutral,
+      message: 'You\'re offline. This is your account as it was at 08:12.',
+    ),
+  }),
 ];
 
 class _Panel extends StatelessWidget {
