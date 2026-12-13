@@ -7,6 +7,17 @@ import 'support.dart';
 void main() {
   setUpAll(loadPoppins);
 
+  testWidgets('a loading button ignores taps', (tester) async {
+    var taps = 0;
+    await pumpComponent(
+      tester,
+      WmButton(label: 'Submit', loading: true, onPressed: () => taps++),
+    );
+    await tester.tap(find.byType(WmButton));
+
+    expect(taps, 0);
+  });
+
   testWidgets('segments stack at 200% text instead of splitting words', (
     tester,
   ) async {

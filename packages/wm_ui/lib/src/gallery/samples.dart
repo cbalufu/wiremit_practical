@@ -11,6 +11,8 @@ class GallerySample {
   final Map<String, WidgetBuilder> states;
 }
 
+void _noop() {}
+
 final List<GallerySample> gallerySamples = [
   GallerySample('Type scale', {
     'Display': (_) => const Text('USD 1,240.50', style: WmType.display),
@@ -19,6 +21,38 @@ final List<GallerySample> gallerySamples = [
     'Body': (_) =>
         const Text('Your money is safe with us.', style: WmType.body),
     'Caption': (_) => const Text('Updated 08:12', style: WmType.caption),
+  }),
+  GallerySample('Buttons', {
+    'Primary': (_) => const WmButton(label: 'Continue', onPressed: _noop),
+    'Primary, with icon': (_) => const WmButton(
+      label: 'Send money',
+      icon: Icons.arrow_upward,
+      onPressed: _noop,
+    ),
+    'Primary, loading': (_) =>
+        const WmButton(label: 'Submitting', onPressed: _noop, loading: true),
+    'Primary, disabled': (_) =>
+        const WmButton(label: 'Submit', onPressed: null),
+    'Secondary': (_) => const WmButton(
+      label: 'Upload a file',
+      variant: WmButtonVariant.secondary,
+      onPressed: _noop,
+    ),
+    'Secondary, disabled': (_) => const WmButton(
+      label: 'Upload a file',
+      variant: WmButtonVariant.secondary,
+      onPressed: null,
+    ),
+    'Text': (_) => const WmButton(
+      label: 'Do it later',
+      variant: WmButtonVariant.text,
+      onPressed: _noop,
+    ),
+    'Text, disabled': (_) => const WmButton(
+      label: 'Do it later',
+      variant: WmButtonVariant.text,
+      onPressed: null,
+    ),
   }),
   GallerySample('Status chip', {
     'Every status': (_) => const Wrap(
