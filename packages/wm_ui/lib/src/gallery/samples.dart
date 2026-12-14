@@ -158,6 +158,11 @@ final List<GallerySample> gallerySamples = [
       found: {WmCorner.topLeft, WmCorner.topRight, WmCorner.bottomRight},
       child: _CameraStandIn(),
     ),
+    'Corner cut off': (_) => const WmCameraFrame(
+      found: {WmCorner.topLeft, WmCorner.topRight, WmCorner.bottomLeft},
+      cutOff: WmCorner.bottomRight,
+      child: _CameraStandIn(),
+    ),
     'Ready': (_) => WmCameraFrame(
       found: WmCorner.values.toSet(),
       child: const _CameraStandIn(),
@@ -166,6 +171,8 @@ final List<GallerySample> gallerySamples = [
   GallerySample('Step indicator', {
     for (var step = 1; step <= 3; step++)
       'On step $step': (_) => WmStepIndicator(current: step, total: 3),
+    'With a name': (_) =>
+        const WmStepIndicator(current: 1, total: 3, label: 'Identity document'),
   }),
   GallerySample('Banner', {
     'Warning, with action': (_) => const WmBanner(

@@ -19,12 +19,16 @@ class WmCameraFrame extends StatelessWidget {
     super.key,
     required this.child,
     this.found = const {},
+    this.cutOff,
     this.aspectRatio = 4 / 3,
   });
 
   /// The preview, or a stand-in when there is no camera.
   final Widget child;
   final Set<WmCorner> found;
+
+  /// A corner outside the picture, marked as the one to fix.
+  final WmCorner? cutOff;
   final double aspectRatio;
 
   @override
@@ -47,7 +51,9 @@ class WmCameraFrame extends StatelessWidget {
                 // The preview is always dark, so these don't follow the theme.
                 painter: _GuidePainter(
                   found: found,
+                  cutOff: cutOff,
                   foundColor: WmColors.dark.success,
+                  cutOffColor: WmColors.dark.error,
                   missingColor: Colors.white,
                 ),
               ),
@@ -62,12 +68,16 @@ class WmCameraFrame extends StatelessWidget {
 class _GuidePainter extends CustomPainter {
   const _GuidePainter({
     required this.found,
+    required this.cutOff,
     required this.foundColor,
+    required this.cutOffColor,
     required this.missingColor,
   });
 
   final Set<WmCorner> found;
+  final WmCorner? cutOff;
   final Color foundColor;
+  final Color cutOffColor;
   final Color missingColor;
 
   @override
@@ -94,7 +104,11 @@ class _GuidePainter extends CustomPainter {
           ..lineTo(point.dx, point.dy)
           ..lineTo(point.dx, point.dy + dy),
         Paint()
-          ..color = isFound ? foundColor : missingColor
+          ..color = corner == cutOff
+              ? cutOffColor
+              : isFound
+              ? foundColor
+              : missingColor
           ..style = PaintingStyle.stroke
           // Thicker as well as greener, so colour isn't the only cue.
           ..strokeWidth = isFound ? 6 : 2
@@ -107,6 +121,8 @@ class _GuidePainter extends CustomPainter {
   @override
   bool shouldRepaint(_GuidePainter old) =>
       old.found != found ||
+      old.cutOff != cutOff ||
       old.foundColor != foundColor ||
+      old.cutOffColor != cutOffColor ||
       old.missingColor != missingColor;
 }
