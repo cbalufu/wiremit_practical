@@ -85,6 +85,7 @@ class AttemptRecord {
 
   Map<String, dynamic> toJson() => {
     'misses': misses,
+    'rounds': rounds,
     'firstRoundEndedAt': firstRoundEndedAt?.toUtc().toIso8601String(),
     'blockedUntil': blockedUntil?.toUtc().toIso8601String(),
     'lastMissAt': lastMissAt?.toUtc().toIso8601String(),
@@ -92,6 +93,7 @@ class AttemptRecord {
 
   factory AttemptRecord.fromJson(Map<String, dynamic> json) => AttemptRecord(
     misses: json['misses'] as int,
+    rounds: json['rounds'] as int,
     firstRoundEndedAt: json['firstRoundEndedAt'] != null
         ? _date(json['firstRoundEndedAt'])
         : null,

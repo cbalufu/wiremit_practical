@@ -140,6 +140,20 @@ void main() {
     expect(updated.misses, 2);
     expect(updated.lastMissAt, cooldownEndsAt);
   });
+
+  test('all populated fields survive a JSON round trip', () {
+    final start = DateTime(2026, 12, 14, 9);
+    final record = _missThreeTimes(
+      const AttemptRecord(),
+      start,
+    ).addMiss(start.add(AttemptRecord.coolDownDuration));
+
+    _expectSurvivesJson(record);
+  });
+
+  test('empty dates survive a JSON round trip', () {
+    _expectSurvivesJson(const AttemptRecord());
+  });
 }
 
 AttemptRecord _missThreeTimes(AttemptRecord record, DateTime at) {
@@ -147,4 +161,14 @@ AttemptRecord _missThreeTimes(AttemptRecord record, DateTime at) {
     record = record.addMiss(at);
   }
   return record;
+}
+
+void _expectSurvivesJson(AttemptRecord record) {
+  final restored = AttemptRecord.fromJson(record.toJson());
+
+  expect(restored.misses, record.misses);
+  expect(restored.rounds, record.rounds);
+  expect(restored.firstRoundEndedAt, record.firstRoundEndedAt);
+  expect(restored.blockedUntil, record.blockedUntil);
+  expect(restored.lastMissAt, record.lastMissAt);
 }
