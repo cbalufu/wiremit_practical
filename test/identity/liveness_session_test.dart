@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wire/features/identity/liveness_check/domain/face_reading.dart';
 import 'package:wire/features/identity/liveness_check/domain/liveness_prompt.dart';
 import 'package:wire/features/identity/liveness_check/domain/liveness_session.dart';
 
@@ -19,8 +20,8 @@ LivenessSession _hold(
   LivenessPrompt pose,
   int fromMs,
 ) => session
-    .read(pose, _at(fromMs))
-    .read(pose, _at(fromMs + LivenessSession.holdFor.inMilliseconds));
+    .read(OneFace(pose), _at(fromMs))
+    .read(OneFace(pose), _at(fromMs + LivenessSession.holdFor.inMilliseconds));
 
 void main() {
   group('LivenessSession', () {
@@ -42,17 +43,17 @@ void main() {
     test('does not count a pose that is not held long enough', () {
       final hold = LivenessSession.holdFor.inMilliseconds;
       final session = LivenessSession.start(_prompts, _start)
-          .read(LivenessPrompt.turnLeft, _at(0))
-          .read(LivenessPrompt.turnLeft, _at(hold - 100));
+          .read(OneFace(LivenessPrompt.turnLeft), _at(0))
+          .read(OneFace(LivenessPrompt.turnLeft), _at(hold - 100));
       expect(session.current, LivenessPrompt.turnLeft);
     });
 
     test('starts the hold again when the pose is broken', () {
       final hold = LivenessSession.holdFor.inMilliseconds;
       final session = LivenessSession.start(_prompts, _start)
-          .read(LivenessPrompt.turnLeft, _at(0))
-          .read(null, _at(hold ~/ 2))
-          .read(LivenessPrompt.turnLeft, _at(hold));
+          .read(OneFace(LivenessPrompt.turnLeft), _at(0))
+          .read(const OneFace(), _at(hold ~/ 2))
+          .read(OneFace(LivenessPrompt.turnLeft), _at(hold));
       expect(session.current, LivenessPrompt.turnLeft);
       expect(session.holdingSince, _at(hold));
     });
@@ -61,14 +62,14 @@ void main() {
       final session = LivenessSession.start(
         _prompts,
         _start,
-      ).read(LivenessPrompt.turnRight, _at(500));
+      ).read(OneFace(LivenessPrompt.turnRight), _at(500));
       expect(session.current, LivenessPrompt.turnLeft);
       expect(session.outcome, LivenessOutcome.inProgress);
     });
 
     test('times out when a prompt is not done in time', () {
       final session = LivenessSession.start(_prompts, _start).read(
-        null,
+        const OneFace(),
         _start.add(LivenessSession.promptTimeout + const Duration(seconds: 1)),
       );
       expect(session.outcome, LivenessOutcome.timedOut);
@@ -86,13 +87,57 @@ void main() {
 
     test('ignores readings once it has ended', () {
       final ended = LivenessSession.start(_prompts, _start).read(
-        null,
+        const OneFace(),
         _start.add(LivenessSession.promptTimeout + const Duration(seconds: 1)),
       );
       expect(
-        ended.read(LivenessPrompt.turnLeft, _at(20000)).outcome,
+        ended.read(OneFace(LivenessPrompt.turnLeft), _at(20000)).outcome,
         LivenessOutcome.timedOut,
       );
+    });
+    test('fails as soon as a second face is seen', () {
+      final session = LivenessSession.start(
+        _prompts,
+        _start,
+      ).read(const SeveralFaces(), _at(200));
+      expect(session.outcome, LivenessOutcome.failed);
+      expect(session.failure, LivenessFailure.severalFaces);
+    });
+
+    test('allows the face to leave the frame briefly', () {
+      final grace = LivenessSession.faceLostGrace.inMilliseconds;
+      final session = LivenessSession.start(_prompts, _start)
+          .read(const NoFace(), _at(0))
+          .read(const NoFace(), _at(grace))
+          .read(OneFace(LivenessPrompt.turnLeft), _at(grace + 100));
+      expect(session.outcome, LivenessOutcome.inProgress);
+      expect(session.faceLostSince, isNull);
+    });
+
+    test('fails when the face stays out of frame too long', () {
+      final grace = LivenessSession.faceLostGrace.inMilliseconds;
+      final session = LivenessSession.start(
+        _prompts,
+        _start,
+      ).read(const NoFace(), _at(0)).read(const NoFace(), _at(grace + 100));
+      expect(session.outcome, LivenessOutcome.failed);
+      expect(session.failure, LivenessFailure.faceLost);
+    });
+
+    test('breaks the hold when the face leaves the frame', () {
+      final session = LivenessSession.start(_prompts, _start)
+          .read(OneFace(LivenessPrompt.turnLeft), _at(0))
+          .read(const NoFace(), _at(300));
+      expect(session.holdingSince, isNull);
+    });
+
+    test('gives no failure reason for a pass or a timeout', () {
+      final timedOut = LivenessSession.start(_prompts, _start).read(
+        const NoFace(),
+        _start.add(LivenessSession.promptTimeout + const Duration(seconds: 1)),
+      );
+      expect(timedOut.outcome, LivenessOutcome.timedOut);
+      expect(timedOut.failure, isNull);
     });
   });
 }
