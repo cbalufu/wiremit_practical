@@ -51,7 +51,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             children: [
               DashboardScreen(
                 onVerify: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const IdentityFlow()),
+                  MaterialPageRoute<void>(
+                    fullscreenDialog: true,
+                    builder: (_) => const IdentityFlow(),
+                  ),
                 ),
                 onOpenCard: () => _show(_Tab.card),
                 onSend: () => _show(_Tab.send),

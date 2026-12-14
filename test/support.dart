@@ -5,9 +5,13 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
+import 'package:wire/core/camera/camera_permission.dart';
+import 'package:wire/core/camera/camera_source.dart';
 import 'package:wire/core/clock/clock.dart';
 import 'package:wire/core/fake_api/fake_api.dart';
 import 'package:wire/core/storage/secure_store.dart';
+
+import 'identity/fakes.dart';
 
 /// A Monday morning, so dates and the greeting come out the same every run.
 final testNow = DateTime(2026, 12, 14, 8, 37);
@@ -35,6 +39,10 @@ Future<List<Override>> appOverrides({
   return [
     secureStoreProvider.overrideWithValue(await SecureStore.open()),
     clockProvider.overrideWithValue(() => testNow),
+    cameraPermissionProvider.overrideWithValue(
+      FakeCameraPermission(CameraAccess.granted),
+    ),
+    openCameraProvider.overrideWithValue((_) async => FakeCamera()),
   ];
 }
 

@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wm_ui/components.dart';
 import 'package:wm_ui/tokens.dart';
 
+import '../../core/debug/identity_check_mode.dart';
 import '../../core/fake_api/fake_api.dart';
 
-/// Puts the fake API into states that are hard to reach by hand. Never built
-/// into a release.
+/// Puts the fake API and the mocked identity checks into states that are hard
+/// to reach by hand. Never built into a release.
 class DebugSwitches extends ConsumerWidget {
   const DebugSwitches({super.key, required this.onReload});
 
@@ -41,6 +42,17 @@ class DebugSwitches extends ConsumerWidget {
           label: 'Reload Home',
           variant: WmButtonVariant.secondary,
           onPressed: onReload,
+        ),
+        const SizedBox(height: WmSpace.xl),
+        Text('Debug: identity checks', style: text.titleMedium),
+        const SizedBox(height: WmSpace.sm),
+        WmSegmentedControl(
+          options: const {
+            IdentityCheckMode.pass: 'Pass',
+            IdentityCheckMode.cornerCutOff: 'Corner cut off',
+          },
+          selected: ref.watch(identityCheckModeProvider),
+          onChanged: ref.read(identityCheckModeProvider.notifier).select,
         ),
       ],
     );

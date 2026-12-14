@@ -71,7 +71,7 @@ void main() {
     await tester.tap(find.text('Verify'));
     await tester.pumpAndSettle();
     expect(find.text('Verify identity'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byType(CloseButton));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(WmCardTile));
