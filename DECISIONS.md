@@ -3,7 +3,24 @@
 A dated log: what was decided, why, and any change of mind.
 
 **Where things stand:** the design system and the dashboard are done. Send, Card
-and Verify identity are placeholder screens. Identity and liveness are next.
+and Verify identity are placeholder screens. The attempt limiter that identity and
+wallet will share is ready. Identity and liveness are next.
+
+## 14 Dec 2026
+
+### Attempt limiter
+
+- **Three misses start a 15-minute wait, and a second failed round ends the day.**
+  Only wrong answers count; a call that fails isn't the person's mistake.
+- **A day is 24 hours from the end of the first round,** not midnight to midnight.
+  That avoids time zones, and nobody gets fresh tries by waiting until 00:01.
+- **Identity and wallet are counted separately.** Failing a face check shouldn't
+  stop someone entering a card code.
+- **Unreadable saved counts start fresh.** A locked-out customer couldn't repair
+  them. The cost is that damaging the data resets the limit.
+- **Moving the phone's clock back doesn't shorten a wait,** because time never runs
+  earlier than the last miss. Moving it forward does, and only a server can catch
+  that. A real backend should enforce the limit; this one is for the interface.
 
 ## 13 Dec 2026
 
@@ -79,7 +96,6 @@ and Verify identity are placeholder screens. Identity and liveness are next.
 
 ### Still open
 
-- CI hasn't run on GitHub yet: the repo isn't there.
 - The wallet button has a neutral icon until Apple's and Google's official artwork
   is added.
 - The chip, banner and message state each repeat the same tone-to-colour mapping.
