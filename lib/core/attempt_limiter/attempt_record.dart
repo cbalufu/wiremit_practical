@@ -90,18 +90,17 @@ class AttemptRecord {
     'lastMissAt': lastMissAt?.toUtc().toIso8601String(),
   };
 
-  factory AttemptRecord.fromJson(Map<String, dynamic> json) {
-    return AttemptRecord(
-      misses: json['misses'] as int,
-      firstRoundEndedAt: json['firstRoundEndedAt'] != null
-          ? DateTime.parse(json['firstRoundEndedAt'])
-          : null,
-      blockedUntil: json['blockedUntil'] != null
-          ? DateTime.parse(json['blockedUntil'])
-          : null,
-      lastMissAt: json['lastMissAt'] != null
-          ? DateTime.parse(json['lastMissAt'])
-          : null,
-    );
-  }
+  factory AttemptRecord.fromJson(Map<String, dynamic> json) => AttemptRecord(
+    misses: json['misses'] as int,
+    firstRoundEndedAt: json['firstRoundEndedAt'] != null
+        ? _date(json['firstRoundEndedAt'])
+        : null,
+    blockedUntil: json['blockedUntil'] != null
+        ? _date(json['blockedUntil'])
+        : null,
+    lastMissAt: json['lastMissAt'] != null ? _date(json['lastMissAt']) : null,
+  );
+
+  static DateTime? _date(Object? value) =>
+      value == null ? null : DateTime.parse(value as String).toLocal();
 }
