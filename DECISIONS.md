@@ -22,6 +22,28 @@ wallet will share is ready. Identity and liveness are next.
   earlier than the last miss. Moving it forward does, and only a server can catch
   that. A real backend should enforce the limit; this one is for the interface.
 
+### Document capture
+
+- **Photos and files stay in memory, and the plugins' copies are deleted at once.**
+  Both the camera and the file picker write an unencrypted copy to the app's
+  temporary folder. Checked on an emulator: nothing is left after a photo or an
+  upload.
+- **`camera`, `permission_handler` and `file_selector` were added.** The brief allows
+  all three kinds. `file_selector` is the Flutter team's own and handles PDFs, which
+  `image_picker` doesn't.
+- **The camera is the only new permission.** The camera package also asks for the
+  microphone and storage on Android; both are removed.
+- **Files are judged by their contents, not their name.** A renamed file can't get
+  past the check. 5 MB means 5 x 1024 x 1024 bytes.
+- **Finding the corners is simulated,** as the brief allows. It reports through a
+  stream, so a real detector could replace it without touching the screen.
+- **No camera means a placeholder in debug builds only.** A release build offers the
+  upload instead, because it should never make up a photo.
+- **A refusal is never a dead end.** Upload stays available, and a final refusal
+  links to the phone's settings and picks up from there on return.
+- **Android is compiled against SDK 37,** which `permission_handler` needs. The
+  Android versions supported don't change.
+
 ## 13 Dec 2026
 
 ### Project
