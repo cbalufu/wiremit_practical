@@ -1,37 +1,67 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wire/features/identity/liveness_check/domain/liveness_prompt.dart';
 
+/// Every rule is checked against this many seeded orders, not one lucky draw.
+const _seeds = 200;
+
+List<List<LivenessPrompt>> _manyPicks() => [
+  for (var seed = 0; seed < _seeds; seed++) pickPrompts(Random(seed)),
+];
+
+int _countOf(List<LivenessPrompt> prompts, Set<LivenessPrompt> pool) =>
+    prompts.where(pool.contains).length;
+
 void main() {
   group('pickPrompts', () {
-    test('asks for four prompts', () {
-      expect(pickPrompts(), hasLength(4));
+    test('asks for four different prompts', () {
+      for (final prompts in _manyPicks()) {
+        expect(prompts, hasLength(4));
+        expect(prompts.toSet(), hasLength(4));
+      }
     });
 
     test('always asks for a turn left and a turn right', () {
-      final prompts = pickPrompts();
-      expect(prompts, contains(LivenessPrompt.turnLeft));
-      expect(prompts, contains(LivenessPrompt.turnRight));
+      for (final prompts in _manyPicks()) {
+        expect(prompts, containsAll(alwaysAsked));
+      }
     });
 
     test('asks for exactly one of look up or look down', () {
-      final prompts = pickPrompts();
-      final vertical = prompts.where(
-        (p) => p == LivenessPrompt.lookUp || p == LivenessPrompt.lookDown,
-      );
-      expect(vertical, hasLength(1));
+      for (final prompts in _manyPicks()) {
+        expect(
+          _countOf(prompts, {LivenessPrompt.lookUp, LivenessPrompt.lookDown}),
+          1,
+        );
+      }
     });
 
     test('asks for exactly one of blink or smile', () {
-      final prompts = pickPrompts();
-      final face = prompts.where(
-        (p) => p == LivenessPrompt.blink || p == LivenessPrompt.smile,
-      );
-      expect(face, hasLength(1));
+      for (final prompts in _manyPicks()) {
+        expect(
+          _countOf(prompts, {LivenessPrompt.blink, LivenessPrompt.smile}),
+          1,
+        );
+      }
     });
 
-    test('does not always use the same order', () {
-      final orders = {for (var i = 0; i < 50; i++) pickPrompts().join(',')};
-      expect(orders.length, greaterThan(1));
+    test('uses every prompt across many checks', () {
+      final seen = _manyPicks().expand((p) => p).toSet();
+      expect(seen, LivenessPrompt.values.toSet());
+    });
+
+    test('puts any prompt first, not always the same one', () {
+      final firsts = _manyPicks().map((p) => p.first).toSet();
+      expect(firsts, LivenessPrompt.values.toSet());
+    });
+
+    test('gives the same order for the same seed', () {
+      expect(pickPrompts(Random(7)), pickPrompts(Random(7)));
+    });
+
+    test('works without a seed', () {
+      expect(pickPrompts(), hasLength(4));
     });
   });
 }
