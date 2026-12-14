@@ -2,11 +2,21 @@
 
 A dated log: what was decided, why, and any change of mind.
 
-**Where things stand:** the design system and the dashboard are done. Send, Card
-and Verify identity are placeholder screens. The attempt limiter that identity and
-wallet will share is ready. Identity and liveness are next.
+**Where things stand:** the design system and the dashboard are done. Send and
+Card are placeholder screens. The attempt limiter that identity and wallet will
+share is ready. Document capture and the selfie prompt order are done; the selfie
+screen is next.
 
 ## 14 Dec 2026
+
+### Selfie prompts
+
+- **Four prompts: turn left and turn right every time, then one of look up or look
+  down, and one of blink or smile, in a shuffled order.** Both sides of the face are
+  always seen, and the order can't be learned in advance.
+- **The picker takes an optional random source.** Tests pass a seeded one and check
+  every rule over 200 orders, so a broken rule can't pass on one lucky draw.
+- **Left and right are the person's own,** not the mirrored preview's.
 
 ### Attempt limiter
 
