@@ -17,6 +17,14 @@ screen is next.
 - **The picker takes an optional random source.** Tests pass a seeded one and check
   every rule over 200 orders, so a broken rule can't pass on one lucky draw.
 - **Left and right are the person's own,** not the mirrored preview's.
+- **Each prompt has 8 seconds, counted from when it's shown, and the pose must be
+  held for 1 second.** A flick past the pose doesn't count, and breaking the pose
+  starts the hold again. Running out of time is a timeout, not a fail.
+- **A check fails for two things only: a second face in the frame, at once, or the
+  face out of frame for more than 1.5 seconds.** The short grace covers a turn that
+  goes a little too far. A wrong pose isn't a fail; it just doesn't count.
+- **The session is a plain immutable class with time passed in.** Tests set exact
+  times, and the screen feeds it the detector's readings.
 
 ### Attempt limiter
 
