@@ -47,6 +47,16 @@ class FakeApi {
     ];
   });
 
+  /// Asks to add the card to the phone's wallet with the confirmation [code].
+  ///
+  /// Mocked: "000000" is the one wrong code, and any other code adds the card.
+  Future<Result<Map<String, Object?>>> addCardToWallet({
+    required String code,
+  }) => _answer(() async {
+    if (code == '000000') return {'status': 'wrong_code'};
+    return {'status': 'added'};
+  });
+
   Future<Result<T>> _answer<T>(Future<T> Function() body) async {
     await Future<void>.delayed(delay);
     if (mode() == FakeApiMode.offline) return Failed<T>();
