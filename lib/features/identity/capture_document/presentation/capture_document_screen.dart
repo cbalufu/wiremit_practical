@@ -5,9 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wm_ui/components.dart';
 import 'package:wm_ui/tokens.dart';
 
+import '../../../../core/camera/camera_off_reason.dart';
+import '../../../../core/camera/camera_permission_sheet.dart';
 import '../domain/document.dart';
 import 'camera_off_panel.dart';
-import 'camera_permission_sheet.dart';
 import 'capture_controls.dart';
 import 'capture_document_state.dart';
 import 'capture_document_view_model.dart';

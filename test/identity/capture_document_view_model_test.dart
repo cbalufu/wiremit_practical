@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wire/core/camera/camera_off_reason.dart';
 import 'package:wire/core/camera/camera_permission.dart';
 import 'package:wire/core/camera/camera_source.dart';
 import 'package:wire/core/debug/identity_check_mode.dart';
