@@ -7,6 +7,7 @@ import '../../../../core/formatters/dates.dart';
 import '../../../../core/identity/identity_status.dart';
 import 'add_card_state.dart';
 import 'add_card_view_model.dart';
+import 'resend_code.dart';
 
 /// Agree to the terms and enter the code that was sent, then the card is added
 /// to [wallet].
@@ -31,6 +32,9 @@ class _ConfirmAddCardScreenState extends ConsumerState<ConfirmAddCardScreen> {
   final _code = TextEditingController();
   var _agreed = false;
 
+  /// Counts codes sent, so the resend wait starts again for each one.
+  var _codesSent = 0;
+
   @override
   void dispose() {
     _code.dispose();
@@ -45,8 +49,22 @@ class _ConfirmAddCardScreenState extends ConsumerState<ConfirmAddCardScreen> {
         .submit(code);
   }
 
+  /// Mocked: nothing is really sent.
+  void _resend() {
+    setState(() => _codesSent++);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('We\'ve sent you a new code.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(addCardViewModelProvider(widget.identity), (_, next) {
+      // A wrong code sends a new one.
+      if (next case AddCardEnteringCode(wrongCode: true)) {
+        setState(() => _codesSent++);
+      }
+    });
     final state = ref.watch(addCardViewModelProvider(widget.identity));
     final wallet = widget.wallet.label;
 
@@ -136,6 +154,10 @@ class _ConfirmAddCardScreenState extends ConsumerState<ConfirmAddCardScreen> {
           label: 'Code',
           errorText: error,
           onChanged: (_) => setState(() {}),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ResendCode(key: ValueKey(_codesSent), onResend: _resend),
         ),
         const SizedBox(height: WmSpace.xl),
         CheckboxListTile(

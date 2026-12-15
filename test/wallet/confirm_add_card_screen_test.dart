@@ -6,6 +6,7 @@ import 'package:wire/core/result/result.dart';
 import 'package:wire/features/wallet/add_to_wallet/data/wallet_repository.dart';
 import 'package:wire/features/wallet/add_to_wallet/domain/add_card_answer.dart';
 import 'package:wire/features/wallet/add_to_wallet/presentation/confirm_add_card_screen.dart';
+import 'package:wire/features/wallet/add_to_wallet/presentation/resend_code.dart';
 import 'package:wm_ui/components.dart';
 import 'package:wm_ui/tokens.dart';
 
@@ -128,5 +129,25 @@ void main() {
     expect(find.text('This card can\'t be added'), findsOneWidget);
     expect(find.byType(EditableText), findsNothing);
     expect(find.text('Back to card'), findsOneWidget);
+  });
+
+  testWidgets('a new code can be asked for after 30 seconds', (tester) async {
+    await pumpScreen(tester);
+    expect(find.text('Resend code in 0:30'), findsOneWidget);
+
+    await tester.pump(ResendCode.wait);
+    await tester.tap(find.text('Resend code'));
+    await tester.pump();
+    expect(find.text('We\'ve sent you a new code.'), findsOneWidget);
+    expect(find.text('Resend code in 0:30'), findsOneWidget);
+  });
+
+  testWidgets('a wrong code starts the resend wait again', (tester) async {
+    await pumpScreen(tester);
+    await agree(tester);
+    await tester.pump(const Duration(seconds: 20));
+    await enter(tester, '000000');
+
+    expect(find.text('Resend code in 0:30'), findsOneWidget);
   });
 }
