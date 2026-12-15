@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wm_ui/components.dart';
 
 import 'features/dashboard/dashboard_screen.dart';
 import 'features/dashboard/get_account/presentation/account_view_model.dart';
@@ -7,7 +8,7 @@ import 'features/dashboard/get_activity/presentation/activity_view_model.dart';
 import 'features/identity/identity_flow.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/send/send_screen.dart';
-import 'features/wallet/card_details_screen.dart';
+import 'features/wallet/card_details/presentation/card_details_screen.dart';
 
 enum _Tab { home, send, card, profile }
 
@@ -32,6 +33,35 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _show(_Tab.home);
   }
 
+  void _verify() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => const IdentityFlow(),
+    ),
+  );
+
+  /// The card needs the account for its name and whether it's unlocked.
+  Widget _cardTab() => switch (ref.watch(accountViewModelProvider)) {
+    AccountReady(:final account) => CardDetailsScreen(
+      name: account.card.name,
+      last4: account.card.last4,
+      identity: account.identityStatus,
+      onVerify: _verify,
+    ),
+    AccountLoading() => const Center(child: CircularProgressIndicator()),
+    AccountFailed() => Center(
+      child: SingleChildScrollView(
+        child: WmMessageState(
+          icon: Icons.cloud_off_outlined,
+          title: 'Your card',
+          message: 'We couldn\'t load your card. Check your connection.',
+          actionLabel: 'Try again',
+          onAction: () => ref.read(accountViewModelProvider.notifier).retry(),
+        ),
+      ),
+    ),
+  };
+
   @override
   Widget build(BuildContext context) {
     // Labels need room, so past a point only the icons stay. Screen readers
@@ -50,17 +80,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             index: _tab.index,
             children: [
               DashboardScreen(
-                onVerify: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    fullscreenDialog: true,
-                    builder: (_) => const IdentityFlow(),
-                  ),
-                ),
+                onVerify: _verify,
                 onOpenCard: () => _show(_Tab.card),
                 onSend: () => _show(_Tab.send),
               ),
               const SendScreen(),
-              const CardDetailsScreen(),
+              _cardTab(),
               ProfileScreen(onReload: _reloadHome),
             ],
           ),
