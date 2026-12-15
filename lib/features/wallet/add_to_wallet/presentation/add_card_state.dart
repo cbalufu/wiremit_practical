@@ -33,6 +33,11 @@ final class AddCardAdded extends AddCardState {
   const AddCardAdded();
 }
 
+/// The card can't go in the phone's wallet. No retry: it wouldn't help.
+final class AddCardNotEligible extends AddCardState {
+  const AddCardNotEligible();
+}
+
 /// Too many wrong codes: try again after [until].
 final class AddCardCoolingDown extends AddCardState {
   const AddCardCoolingDown(this.until);

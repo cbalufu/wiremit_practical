@@ -66,6 +66,17 @@ class _ConfirmAddCardScreenState extends ConsumerState<ConfirmAddCardScreen> {
               actionLabel: 'Done',
               onAction: widget.onDone,
             ),
+            AddCardNotEligible() => WmMessageState(
+              icon: Icons.credit_card_off_outlined,
+              tone: WmTone.warning,
+              title: 'This card can\'t be added',
+              message:
+                  '$wallet can\'t take this card right now. It still works '
+                  'as normal, and you can pay with its details online. '
+                  'Contact support if you think this is wrong.',
+              actionLabel: 'Back to card',
+              onAction: widget.onDone,
+            ),
             AddCardCoolingDown(:final until) => WmMessageState(
               icon: Icons.timer_outlined,
               tone: WmTone.warning,

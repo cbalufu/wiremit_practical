@@ -16,10 +16,13 @@ class ApiWalletRepository implements WalletRepository {
   @override
   Future<Result<AddCardAnswer>> addCard({required String code}) async =>
       switch (await _api.addCardToWallet(code: code)) {
-        Ok(:final value) => Ok(switch (value['status']) {
-          'added' => AddCardAnswer.added,
-          _ => AddCardAnswer.wrongCode,
-        }),
+        Ok(:final value) => switch (value['status']) {
+          'added' => const Ok(AddCardAnswer.added),
+          'wrong_code' => const Ok(AddCardAnswer.wrongCode),
+          'not_eligible' => const Ok(AddCardAnswer.notEligible),
+          // An answer this app doesn't know mustn't count as a wrong code.
+          _ => const Failed(),
+        },
         Failed() => const Failed(),
       };
 }

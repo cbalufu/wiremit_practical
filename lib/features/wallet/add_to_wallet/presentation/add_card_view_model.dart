@@ -43,6 +43,10 @@ class AddCardViewModel extends Notifier<AddCardState> {
       case Ok(value: AddCardAnswer.wrongCode):
         await _limiter.miss();
         state = _fromAccess(wrongCode: true);
+      case Ok(value: AddCardAnswer.notEligible):
+        // The code was right, so it isn't a miss.
+        await _limiter.clear();
+        state = const AddCardNotEligible();
       case Ok(value: AddCardAnswer.added):
         await _limiter.clear();
         await ref.read(cardInWalletProvider.notifier).markAdded();

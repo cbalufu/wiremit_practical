@@ -15,12 +15,16 @@ import '../support.dart';
 /// Answers like the fake API, without its delay. [offline] means no answer.
 class _FakeWallet implements WalletRepository {
   bool offline = false;
+  bool notEligible = false;
   int calls = 0;
 
   @override
   Future<Result<AddCardAnswer>> addCard({required String code}) async {
     calls++;
     if (offline) return const Failed();
+    if (notEligible && code != '000000') {
+      return const Ok(AddCardAnswer.notEligible);
+    }
     return Ok(code == '000000' ? AddCardAnswer.wrongCode : AddCardAnswer.added);
   }
 }
@@ -131,5 +135,19 @@ void main() {
     final state = c.read(verified) as AddCardEnteringCode;
     expect(state.triesLeft, 3);
     expect(state.offline, isTrue);
+  });
+
+  test('ends without a retry when the card is not eligible', () async {
+    final c = await container();
+    wallet.notEligible = true;
+    await c.read(verified.notifier).submit('000000');
+    await c.read(verified.notifier).submit('123456');
+
+    expect(c.read(verified), isA<AddCardNotEligible>());
+    expect(c.read(cardInWalletProvider), isFalse);
+    expect(
+      c.read(secureStoreProvider).read('attempts_wallet'),
+      contains('"misses":0'),
+    );
   });
 }

@@ -44,5 +44,27 @@ void main() {
           .addCard(code: '123456');
       expect(result, isA<Failed<AddCardAnswer>>());
     });
+
+    test('treats an answer it doesn\'t know as no answer', () async {
+      final result = await ApiWalletRepository(_OddApi())
+          .addCard(code: '123456');
+      expect(result, isA<Failed<AddCardAnswer>>());
+    });
   });
+}
+
+/// Answers with a status this app has never heard of.
+class _OddApi extends FakeApi {
+  _OddApi()
+    : super(
+        bundle: rootBundle,
+        now: DateTime.now,
+        mode: () => FakeApiMode.normal,
+        delay: Duration.zero,
+      );
+
+  @override
+  Future<Result<Map<String, Object?>>> addCardToWallet({
+    required String code,
+  }) async => const Ok({'status': 'paused'});
 }

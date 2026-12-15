@@ -12,9 +12,17 @@ import 'package:wm_ui/tokens.dart';
 import '../support.dart';
 
 class _FakeWallet implements WalletRepository {
+  _FakeWallet({this.notEligible = false});
+
+  final bool notEligible;
+
   @override
   Future<Result<AddCardAnswer>> addCard({required String code}) async =>
-      Ok(code == '000000' ? AddCardAnswer.wrongCode : AddCardAnswer.added);
+      Ok(switch (code) {
+        '000000' => AddCardAnswer.wrongCode,
+        _ when notEligible => AddCardAnswer.notEligible,
+        _ => AddCardAnswer.added,
+      });
 }
 
 void main() {
@@ -23,13 +31,16 @@ void main() {
   Future<void> pumpScreen(
     WidgetTester tester, {
     IdentityStatus identity = IdentityStatus.verified,
+    bool notEligible = false,
   }) async {
     useTallPhone(tester, height: 900);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           ...await appOverrides(),
-          walletRepositoryProvider.overrideWithValue(_FakeWallet()),
+          walletRepositoryProvider.overrideWithValue(
+            _FakeWallet(notEligible: notEligible),
+          ),
         ],
         child: MaterialApp(
           theme: WmTheme.light,
@@ -107,5 +118,15 @@ void main() {
 
     expect(find.text('Verify your identity first'), findsOneWidget);
     expect(find.byType(EditableText), findsNothing);
+  });
+
+  testWidgets('a card the wallet won\'t take gets no retry', (tester) async {
+    await pumpScreen(tester, notEligible: true);
+    await agree(tester);
+    await enter(tester, '482913');
+
+    expect(find.text('This card can\'t be added'), findsOneWidget);
+    expect(find.byType(EditableText), findsNothing);
+    expect(find.text('Back to card'), findsOneWidget);
   });
 }
