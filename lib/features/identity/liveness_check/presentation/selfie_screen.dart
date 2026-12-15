@@ -145,6 +145,14 @@ class _SelfieScreenState extends ConsumerState<SelfieScreen> {
             style: WmType.title.copyWith(color: c.textPrimary),
           ),
         ),
+        const SizedBox(height: WmSpace.sm),
+        // Says the pose was seen, so the person holds it instead of moving on.
+        // Kept in place when empty, so the layout doesn't jump.
+        Text(
+          session.holdingSince == null ? '' : 'That\'s it, hold still',
+          textAlign: TextAlign.center,
+          style: WmType.body.copyWith(color: c.success),
+        ),
       ],
       SelfiePassed(:final photo) => [
         _Oval(

@@ -107,6 +107,17 @@ void main() {
     expect(find.text(detector.asking().instruction), findsOneWidget);
   });
 
+  testWidgets('says to hold still once the pose is seen', (tester) async {
+    await pumpScreen(tester);
+    expect(find.text('That\'s it, hold still'), findsNothing);
+
+    await send(tester, OneFace(detector.asking()));
+    expect(find.text('That\'s it, hold still'), findsOneWidget);
+
+    await send(tester, const OneFace());
+    expect(find.text('That\'s it, hold still'), findsNothing);
+  });
+
   testWidgets('moves to the next prompt once a pose is held', (tester) async {
     await pumpScreen(tester);
     await doPose(tester);
