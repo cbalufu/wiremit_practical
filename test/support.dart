@@ -30,19 +30,26 @@ Future<void> loadPoppins() async {
 
 /// What the app overrides in `main`, with a pinned clock. [saved] is what an
 /// earlier launch left in secure storage.
+///
+/// [clock], [cameraPermission] and [openCamera] replace the defaults.
 Future<List<Override>> appOverrides({
   Map<String, String> saved = const {},
+  DateTime Function()? clock,
+  CameraPermission? cameraPermission,
+  OpenCamera? openCamera,
 }) async {
   // A cached asset belongs to the test that loaded it and hangs in the next.
   rootBundle.clear();
   FlutterSecureStorage.setMockInitialValues({...saved});
   return [
     secureStoreProvider.overrideWithValue(await SecureStore.open()),
-    clockProvider.overrideWithValue(() => testNow),
+    clockProvider.overrideWithValue(clock ?? () => testNow),
     cameraPermissionProvider.overrideWithValue(
-      FakeCameraPermission(CameraAccess.granted),
+      cameraPermission ?? FakeCameraPermission(CameraAccess.granted),
     ),
-    openCameraProvider.overrideWithValue((_) async => FakeCamera()),
+    openCameraProvider.overrideWithValue(
+      openCamera ?? (_) async => FakeCamera(),
+    ),
   ];
 }
 
