@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wire/core/debug/selfie_check_mode.dart';
 import 'package:wire/features/identity/liveness_check/data/face_detector.dart';
 import 'package:wire/features/identity/liveness_check/domain/face_reading.dart';
 import 'package:wire/features/identity/liveness_check/domain/liveness_prompt.dart';
@@ -70,5 +72,23 @@ void main() {
     ).watch(() => LivenessPrompt.turnLeft).take(20).toList();
 
     expect(readings, everyElement(isA<OneFace>()));
+  });
+
+  test('the debug switch picks how the simulated person behaves', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    SimulatedSelfie behaviour() => (container.read(
+      faceDetectorProvider,
+    ) as SimulatedFaceDetector).behaviour;
+
+    expect(behaviour(), SimulatedSelfie.follows);
+    container
+        .read(selfieCheckModeProvider.notifier)
+        .select(SelfieCheckMode.timesOut);
+    expect(behaviour(), SimulatedSelfie.staysStill);
+    container
+        .read(selfieCheckModeProvider.notifier)
+        .select(SelfieCheckMode.secondFace);
+    expect(behaviour(), SimulatedSelfie.secondFace);
   });
 }

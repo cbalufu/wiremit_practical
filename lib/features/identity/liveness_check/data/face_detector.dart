@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/debug/selfie_check_mode.dart';
 import '../domain/face_reading.dart';
 import '../domain/liveness_prompt.dart';
 
@@ -65,6 +66,13 @@ class SimulatedFaceDetector implements FaceDetector {
   }
 }
 
+/// The simulated detector, set by the selfie debug switch.
 final faceDetectorProvider = Provider<FaceDetector>(
-  (ref) => const SimulatedFaceDetector(),
+  (ref) => SimulatedFaceDetector(
+    behaviour: switch (ref.watch(selfieCheckModeProvider)) {
+      SelfieCheckMode.pass => SimulatedSelfie.follows,
+      SelfieCheckMode.timesOut => SimulatedSelfie.staysStill,
+      SelfieCheckMode.secondFace => SimulatedSelfie.secondFace,
+    },
+  ),
 );
