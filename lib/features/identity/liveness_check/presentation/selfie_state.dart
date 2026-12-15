@@ -18,6 +18,14 @@ final class SelfieStarting extends SelfieState {
   const SelfieStarting();
 }
 
+/// The camera is on, waiting for the person to say they're ready. The time
+/// for the first prompt hasn't started.
+final class SelfieReady extends SelfieState {
+  const SelfieReady(this.camera);
+
+  final CameraSource camera;
+}
+
 /// Showing the prompts and watching the face.
 final class SelfieChecking extends SelfieState {
   const SelfieChecking({required this.camera, required this.session});

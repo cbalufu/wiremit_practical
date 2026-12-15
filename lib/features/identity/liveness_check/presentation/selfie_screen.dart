@@ -97,6 +97,37 @@ class _SelfieScreenState extends ConsumerState<SelfieScreen> {
           child: _Oval(child: WmSkeleton(height: double.infinity)),
         ),
       ],
+      SelfieReady(:final camera) => [
+        _Oval(child: camera.buildPreview()),
+        const SizedBox(height: WmSpace.lg),
+        Semantics(
+          header: true,
+          child: Text(
+            'Get ready',
+            textAlign: TextAlign.center,
+            style: WmType.title.copyWith(color: c.textPrimary),
+          ),
+        ),
+        const SizedBox(height: WmSpace.sm),
+        Text(
+          'We\'ll ask you to move your head 4 times. Each step has '
+          '8 seconds.',
+          textAlign: TextAlign.center,
+          style: WmType.body.copyWith(color: c.textSecondary),
+        ),
+        const SizedBox(height: WmSpace.lg),
+        const _Tip(icon: Icons.light_mode_outlined, text: 'Find good light'),
+        const _Tip(
+          icon: Icons.face_outlined,
+          text: 'Take off sunglasses, a hat or a mask',
+        ),
+        const _Tip(
+          icon: Icons.person_outline,
+          text: 'Make sure you\'re the only one in view',
+        ),
+        const SizedBox(height: WmSpace.lg),
+        WmButton(label: 'Start', onPressed: _viewModel.start),
+      ],
       SelfieChecking(:final camera, :final session) => [
         _Oval(child: camera.buildPreview()),
         const SizedBox(height: WmSpace.lg),
@@ -208,6 +239,33 @@ class _Oval extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _Tip extends StatelessWidget {
+  const _Tip({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.wmColors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: WmSpace.sm),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: c.textSecondary),
+          const SizedBox(width: WmSpace.sm),
+          Expanded(
+            child: Text(
+              text,
+              style: WmType.body.copyWith(color: c.textPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 extension on SelfieMiss {

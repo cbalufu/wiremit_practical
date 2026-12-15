@@ -70,6 +70,17 @@ void main() {
     await pumpEventQueue();
   }
 
+  /// Opens the camera, then starts the prompts as the person would.
+  Future<void> openAndStart({Uint8List? photo}) async {
+    await open(photo: photo);
+    viewModel().start();
+  }
+
+  Future<void> tryAgainAndStart() async {
+    await viewModel().tryAgain();
+    viewModel().start();
+  }
+
   /// Holds the asked-for pose long enough to count.
   Future<void> doPose() async {
     final prompt = detector.asking!();
@@ -98,7 +109,7 @@ void main() {
   });
 
   test('opens the front camera and asks for the first prompt', () async {
-    await open(photo: tinyPng);
+    await openAndStart(photo: tinyPng);
 
     expect(facings, [CameraFacing.front]);
     final checking = state() as SelfieChecking;
@@ -106,25 +117,36 @@ void main() {
     expect(detector.asking!(), checking.session.current);
   });
 
+  test('waits for the person before the first prompt\'s time starts', () async {
+    await open(photo: tinyPng);
+    expect(state(), isA<SelfieReady>());
+    expect(detector.watches, 0);
+
+    now = now.add(const Duration(minutes: 1));
+    viewModel().start();
+    final checking = state() as SelfieChecking;
+    expect(checking.session.stepStartedAt, now);
+  });
+
   test('never asks for the camera before the person agrees', () async {
     permission = FakeCameraPermission(
       CameraAccess.denied,
       afterAsking: CameraAccess.granted,
     );
-    await open(photo: tinyPng);
+    await openAndStart(photo: tinyPng);
 
     expect(state(), isA<SelfieCameraOff>());
     expect((state() as SelfieCameraOff).reason, CameraOffReason.notAsked);
     expect(permission.timesAsked, 0);
 
     await viewModel().allowCamera();
-    expect(state(), isA<SelfieChecking>());
+    expect(state(), isA<SelfieReady>());
   });
 
   test(
     'passing every prompt takes the selfie and lets the camera go',
     () async {
-      await open(photo: tinyPng);
+      await openAndStart(photo: tinyPng);
       await passAll();
 
       expect((state() as SelfiePassed).photo, tinyPng);
@@ -133,7 +155,7 @@ void main() {
   );
 
   test('running out of time is a miss', () async {
-    await open(photo: tinyPng);
+    await openAndStart(photo: tinyPng);
     await runOutOfTime();
 
     final missed = state() as SelfieMissed;
@@ -143,7 +165,7 @@ void main() {
   });
 
   test('a second face is a miss', () async {
-    await open(photo: tinyPng);
+    await openAndStart(photo: tinyPng);
     await doPose();
     await detector.send(const SeveralFaces());
 
@@ -151,7 +173,7 @@ void main() {
   });
 
   test('the face out of frame too long is a miss', () async {
-    await open(photo: tinyPng);
+    await openAndStart(photo: tinyPng);
     await detector.send(const NoFace());
     now = now.add(const Duration(seconds: 2));
     await detector.send(const NoFace());
@@ -160,9 +182,9 @@ void main() {
   });
 
   test('trying again starts a new check with a new camera', () async {
-    await open(photo: tinyPng);
+    await openAndStart(photo: tinyPng);
     await runOutOfTime();
-    await viewModel().tryAgain();
+    await tryAgainAndStart();
 
     expect(state(), isA<SelfieChecking>());
     expect(cameras, hasLength(2));
@@ -170,43 +192,43 @@ void main() {
   });
 
   test('a third miss starts the wait, and no camera opens', () async {
-    await open(photo: tinyPng);
+    await openAndStart(photo: tinyPng);
     for (var i = 0; i < 2; i++) {
       await runOutOfTime();
-      await viewModel().tryAgain();
+      await tryAgainAndStart();
     }
     await runOutOfTime();
 
     expect(state(), isA<SelfieCoolingDown>());
-    await viewModel().tryAgain();
+    await tryAgainAndStart();
     expect(state(), isA<SelfieCoolingDown>());
     expect(cameras, hasLength(3));
   });
 
   test('a pass clears earlier misses', () async {
-    await open(photo: tinyPng);
+    await openAndStart(photo: tinyPng);
     await runOutOfTime();
-    await viewModel().tryAgain();
+    await tryAgainAndStart();
     await passAll();
     expect(state(), isA<SelfiePassed>());
 
-    await viewModel().tryAgain();
+    await tryAgainAndStart();
     await runOutOfTime();
     expect((state() as SelfieMissed).triesLeft, 2);
   });
 
   test('a photo that fails is not a miss', () async {
-    await open();
+    await openAndStart();
     await passAll();
     expect(state(), isA<SelfiePhotoFailed>());
 
-    await viewModel().tryAgain();
+    await tryAgainAndStart();
     await runOutOfTime();
     expect((state() as SelfieMissed).triesLeft, 2);
   });
 
   test('leaving the app ends the check without a miss', () async {
-    await open(photo: tinyPng);
+    await openAndStart(photo: tinyPng);
     await doPose();
     viewModel().pause();
 
@@ -214,6 +236,8 @@ void main() {
     expect(cameras.single.closed, isTrue);
 
     await viewModel().resume();
+    expect(state(), isA<SelfieReady>());
+    viewModel().start();
     final checking = state() as SelfieChecking;
     expect(checking.session.step, 0);
 

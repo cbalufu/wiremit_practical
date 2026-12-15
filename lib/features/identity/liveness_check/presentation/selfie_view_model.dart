@@ -53,13 +53,13 @@ class SelfieViewModel extends Notifier<SelfieState> {
   Future<void> openSettings() =>
       ref.read(cameraPermissionProvider).openSettings();
 
-  /// Starts a new check with new prompts.
+  /// Opens the camera again for a new check, with new prompts.
   Future<void> tryAgain() => _start();
 
   /// The camera belongs to whichever app is in front, so let it go. A check
   /// cut short this way isn't a miss.
   void pause() {
-    if (state is! SelfieChecking) return;
+    if (state is! SelfieChecking && state is! SelfieReady) return;
     _begin(const SelfieStarting());
     _pausedCamera = true;
   }
@@ -109,9 +109,17 @@ class SelfieViewModel extends Notifier<SelfieState> {
       return;
     }
     _camera = camera;
+    state = SelfieReady(camera);
+  }
 
+  /// Shows the first prompt. Its time starts now.
+  void start() {
+    final current = state;
+    if (current is! SelfieReady) return;
+
+    final attempt = _attempt;
     state = SelfieChecking(
-      camera: camera,
+      camera: current.camera,
       session: LivenessSession.start(pickPrompts(), _now()),
     );
     _readings = ref

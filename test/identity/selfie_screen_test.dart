@@ -42,7 +42,13 @@ void main() {
     done = null;
   });
 
-  Future<void> pumpScreen(WidgetTester tester) async {
+  Future<void> tapStart(WidgetTester tester) async {
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+  }
+
+  /// Opens the screen and, unless [start] is false, starts the prompts.
+  Future<void> pumpScreen(WidgetTester tester, {bool start = true}) async {
     useTallPhone(tester, height: 900);
     await tester.pumpWidget(
       ProviderScope(
@@ -61,6 +67,7 @@ void main() {
       ),
     );
     await tester.pump();
+    if (start) await tapStart(tester);
   }
 
   Future<void> send(WidgetTester tester, FaceReading reading) async {
@@ -81,6 +88,15 @@ void main() {
     now = now.add(LivenessSession.promptTimeout + const Duration(seconds: 1));
     await send(tester, const OneFace());
   }
+
+  testWidgets('gets the person ready before the first prompt', (tester) async {
+    await pumpScreen(tester, start: false);
+
+    expect(find.text('Get ready'), findsOneWidget);
+    expect(find.text('Find good light'), findsOneWidget);
+    await tapStart(tester);
+    expect(find.text('Step 1 of 4'), findsOneWidget);
+  });
 
   testWidgets('shows the first prompt and where it is in the check', (
     tester,
@@ -122,6 +138,8 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pump();
     await tester.pump();
+    expect(find.text('Get ready'), findsOneWidget);
+    await tapStart(tester);
     expect(find.text('Step 1 of 4'), findsOneWidget);
   });
 
@@ -142,6 +160,7 @@ void main() {
         await tester.tap(find.text('Try again'));
         await tester.pump();
         await tester.pump();
+        await tapStart(tester);
       }
     }
 
@@ -153,7 +172,7 @@ void main() {
       CameraAccess.denied,
       afterAsking: CameraAccess.granted,
     );
-    await pumpScreen(tester);
+    await pumpScreen(tester, start: false);
     await tester.pumpAndSettle();
 
     expect(find.text('Use your camera'), findsOneWidget);
@@ -162,6 +181,6 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(permission.timesAsked, 1);
-    expect(find.text('Step 1 of 4'), findsOneWidget);
+    expect(find.text('Get ready'), findsOneWidget);
   });
 }

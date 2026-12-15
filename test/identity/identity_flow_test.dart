@@ -39,6 +39,8 @@ void main() {
     await tester.tap(find.text('Use this photo'));
     await tester.pump();
     await tester.pump();
+    await tester.tap(find.text('Start'));
+    await tester.pump();
     expect(find.text('Step 1 of 4'), findsOneWidget);
 
     // Step 2: let the simulated person do every pose.
