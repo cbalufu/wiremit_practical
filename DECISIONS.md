@@ -2,10 +2,39 @@
 
 A dated log: what was decided, why, and any change of mind.
 
-**Where things stand:** the design system and the dashboard are done. Send and
-Card are placeholder screens. The attempt limiter that identity and wallet will
-share is ready. Document capture and the selfie prompt order are done; the selfie
-screen is next.
+**Where things stand:** the design system, the dashboard and the wallet are done.
+Send is a placeholder screen. Document capture and the selfie prompt order and
+rules are done; the selfie screen is next.
+
+## 15 Dec 2026
+
+### Wallet
+
+- **Only a verified customer can add the card.** The button stays visible with a
+  lock, says why, and links to verification. While identity is in review it says
+  that instead, with no link.
+- **Wrong codes count against a "wallet" attempt limit,** the same rule as identity
+  but counted separately. `000000` is the one wrong code. A call that gets no
+  answer, or an answer the app doesn't know, never counts as a miss.
+- **A wrong code sends a new one,** and the resend button waits 30 seconds after
+  each code.
+- **A card that isn't eligible ends the flow with no retry,** because trying again
+  wouldn't help. The right code still clears the wrong-code count.
+- **An added card is remembered** in secure storage, and the button becomes an
+  "In Google Wallet" or "In Apple Wallet" chip, so it's never offered twice.
+- **Card details need a fingerprint, a face or the phone's own passcode.**
+  Biometrics aren't required: the passcode is just as strong and works for
+  everyone. A phone with no screen lock can't show them.
+- **Details hide after 30 seconds, when the app is left, and on every launch.**
+  On iOS they also hide when the app goes inactive, so the app switcher never
+  shows them. Nothing about them is saved.
+- **Screenshots and screen recording are blocked on Android,** which also blanks the
+  app in the switcher. It applies to the whole app, not just the card, because the
+  balance is on screen too.
+- **`local_auth` was added** for the fingerprint, face and passcode check. It is
+  the Flutter team's own package and on the brief's list.
+- **Two debug switches:** "Verified" unlocks the card without a verification, and
+  "Not eligible" makes the bank refuse the card.
 
 ## 14 Dec 2026
 
