@@ -49,7 +49,12 @@ class _CardDetailsScreenState extends ConsumerState<CardDetailsScreen> {
     super.initState();
     // Leaving the app hides the details, so they never show in the app
     // switcher or when the phone is picked up again.
-    _lifecycle = AppLifecycleListener(onHide: () => _reveal.hide());
+    // Inactive covers the iOS app switcher, which snapshots the screen
+    // before the app is hidden.
+    _lifecycle = AppLifecycleListener(
+      onInactive: () => _reveal.hide(),
+      onHide: () => _reveal.hide(),
+    );
   }
 
   @override

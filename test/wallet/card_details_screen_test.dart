@@ -157,5 +157,16 @@ void main() {
       await tester.pump();
       expect(find.text('4000 1234 5678 4417'), findsNothing);
     });
+
+    testWidgets('hide in the app switcher', (tester) async {
+      await pumpScreen(tester);
+      await tester.tap(find.text('Show card details'));
+      await tester.pump();
+      expect(find.text('4000 1234 5678 4417'), findsOneWidget);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(find.text('4000 1234 5678 4417'), findsNothing);
+    });
   });
 }
