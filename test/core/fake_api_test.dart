@@ -56,4 +56,27 @@ void main() {
       isA<Failed<Object?>>(),
     );
   });
+
+  Future<Map<String, Object?>> dashboard(FakeApi api) async =>
+      (await api.getDashboard() as Ok<Map<String, Object?>>).value;
+
+  test('identity comes from the data unless debug says verified', () async {
+    expect((await dashboard(api()))['identity_status'], 'not_started');
+
+    final verified = FakeApi(
+      bundle: rootBundle,
+      now: () => now,
+      mode: () => FakeApiMode.normal,
+      verifiedForDebug: () => true,
+      delay: Duration.zero,
+    );
+    expect((await dashboard(verified))['identity_status'], 'verified');
+  });
+
+  test('card details are the sample card, ending 4417', () async {
+    final secrets =
+        (await api().getCardSecrets() as Ok<Map<String, Object?>>).value;
+    expect(secrets['number'], endsWith('4417'));
+    expect(secrets['expiry'], '08/29');
+  });
 }

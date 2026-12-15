@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wm_ui/components.dart';
 import 'package:wm_ui/tokens.dart';
 
+import '../../core/debug/debug_identity.dart';
 import '../../core/debug/identity_check_mode.dart';
 import '../../core/fake_api/fake_api.dart';
 
@@ -53,6 +54,21 @@ class DebugSwitches extends ConsumerWidget {
           },
           selected: ref.watch(identityCheckModeProvider),
           onChanged: ref.read(identityCheckModeProvider.notifier).select,
+        ),
+        const SizedBox(height: WmSpace.lg),
+        WmSegmentedControl(
+          options: const {
+            DebugIdentity.fromData: 'Status from data',
+            DebugIdentity.verified: 'Verified',
+          },
+          selected: ref.watch(debugIdentityProvider),
+          onChanged: ref.read(debugIdentityProvider.notifier).select,
+        ),
+        const SizedBox(height: WmSpace.sm),
+        Text(
+          'Verified unlocks the card without a verification. Reload Home to '
+          'apply it.',
+          style: text.bodySmall,
         ),
       ],
     );

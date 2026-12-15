@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../clock/clock.dart';
+import '../debug/debug_identity.dart';
 import '../result/result.dart';
 import 'seeded_activity.dart';
 
@@ -20,12 +21,16 @@ class FakeApi {
     required this.bundle,
     required this.now,
     required this.mode,
+    this.verifiedForDebug = _no,
     this.delay = const Duration(milliseconds: 800),
   });
 
   final AssetBundle bundle;
   final DateTime Function() now;
   final FakeApiMode Function() mode;
+
+  /// A debug switch: answer as if identity were verified.
+  final bool Function() verifiedForDebug;
   final Duration delay;
 
   /// Fixed for the session so later pages line up with the first.
@@ -33,8 +38,19 @@ class FakeApi {
 
   Future<Result<Map<String, Object?>>> getDashboard() => _answer(() async {
     final json = await bundle.loadString('assets/data/dashboard.json');
-    return jsonDecode(json) as Map<String, Object?>;
+    final dashboard = jsonDecode(json) as Map<String, Object?>;
+    if (verifiedForDebug()) dashboard['identity_status'] = 'verified';
+    return dashboard;
   });
+
+  /// The full card details. Sample values: never a real card.
+  Future<Result<Map<String, Object?>>> getCardSecrets() => _answer(
+    () async => {
+      'number': '4000 1234 5678 4417',
+      'expiry': '08/29',
+      'cvv': '731',
+    },
+  );
 
   Future<Result<List<Map<String, Object?>>>> getActivity({
     required int offset,
@@ -64,6 +80,8 @@ class FakeApi {
   }
 }
 
+bool _no() => false;
+
 class FakeApiModeSetting extends Notifier<FakeApiMode> {
   @override
   FakeApiMode build() => FakeApiMode.normal;
@@ -82,5 +100,7 @@ final fakeApiProvider = Provider<FakeApi>(
     bundle: rootBundle,
     now: ref.watch(clockProvider),
     mode: () => ref.read(fakeApiModeProvider),
+    verifiedForDebug: () =>
+        ref.read(debugIdentityProvider) == DebugIdentity.verified,
   ),
 );
