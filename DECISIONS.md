@@ -3,10 +3,33 @@
 A dated log: what was decided, why, and any change of mind.
 
 **Where things stand:** the design system, the dashboard and the wallet are done.
-Send is a placeholder screen. Document capture and the selfie prompt order and
-rules are done; the selfie screen is next.
+Send is a placeholder screen. Identity has its first two steps, the document and
+the selfie check; the review and results are next.
 
 ## 15 Dec 2026
+
+### Selfie screen
+
+- **Face detection is simulated, as the brief allows.** The simulated person looks
+  ahead for a moment, then does each pose. It reports through a stream, like the
+  corner scan, so a real detector reading camera frames could replace it without
+  touching the screen.
+- **The front camera, and the same permission steps as the document.** The
+  explanation sheet, the reason the camera is off and the trip to settings are
+  shared. The selfie's own wording leaves out uploading, which it can't offer.
+- **The timer starts when the person taps Start, not when the camera opens.** A
+  short "Get ready" view shows the preview and three tips first.
+- **A held pose is acknowledged** with "That's it, hold still", so the person
+  doesn't move on before the hold counts.
+- **A timeout or a fail counts as a miss against the identity attempt limit.**
+  Leaving the app mid-check, a camera that won't start or a photo that fails
+  doesn't: none of those is the person's doing. A pass clears the count.
+- **Each miss says what to do differently,** with the tries left: move sooner for
+  a timeout, stay in the oval for a lost face, find a spot alone for a second
+  face.
+- **The selfie is taken after the last pose, kept in memory, and the camera's
+  copy is deleted,** as for the document.
+- **A debug switch** makes the check pass, time out or see a second face.
 
 ### Wallet
 
