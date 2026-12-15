@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../clock/clock.dart';
 import '../debug/debug_identity.dart';
+import '../debug/wallet_check_mode.dart';
 import '../result/result.dart';
 import 'seeded_activity.dart';
 
@@ -22,6 +23,7 @@ class FakeApi {
     required this.now,
     required this.mode,
     this.verifiedForDebug = _no,
+    this.notEligibleForDebug = _no,
     this.delay = const Duration(milliseconds: 800),
   });
 
@@ -31,6 +33,9 @@ class FakeApi {
 
   /// A debug switch: answer as if identity were verified.
   final bool Function() verifiedForDebug;
+
+  /// A debug switch: refuse the card for the phone's wallet.
+  final bool Function() notEligibleForDebug;
   final Duration delay;
 
   /// Fixed for the session so later pages line up with the first.
@@ -65,11 +70,13 @@ class FakeApi {
 
   /// Asks to add the card to the phone's wallet with the confirmation [code].
   ///
-  /// Mocked: "000000" is the one wrong code, and any other code adds the card.
+  /// Mocked: "000000" is the one wrong code, and any other code adds the card
+  /// unless the debug switch says the card isn't eligible.
   Future<Result<Map<String, Object?>>> addCardToWallet({
     required String code,
   }) => _answer(() async {
     if (code == '000000') return {'status': 'wrong_code'};
+    if (notEligibleForDebug()) return {'status': 'not_eligible'};
     return {'status': 'added'};
   });
 
@@ -102,5 +109,7 @@ final fakeApiProvider = Provider<FakeApi>(
     mode: () => ref.read(fakeApiModeProvider),
     verifiedForDebug: () =>
         ref.read(debugIdentityProvider) == DebugIdentity.verified,
+    notEligibleForDebug: () =>
+        ref.read(walletCheckModeProvider) == WalletCheckMode.notEligible,
   ),
 );

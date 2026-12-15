@@ -79,4 +79,22 @@ void main() {
     expect(secrets['number'], endsWith('4417'));
     expect(secrets['expiry'], '08/29');
   });
+
+  test('refuses the card only when debug says it is not eligible', () async {
+    Future<Object?> status(FakeApi api, String code) async =>
+        (await api.addCardToWallet(
+          code: code,
+        ) as Ok<Map<String, Object?>>).value['status'];
+
+    final refusing = FakeApi(
+      bundle: rootBundle,
+      now: () => now,
+      mode: () => FakeApiMode.normal,
+      notEligibleForDebug: () => true,
+      delay: Duration.zero,
+    );
+    expect(await status(api(), '123456'), 'added');
+    expect(await status(refusing, '123456'), 'not_eligible');
+    expect(await status(refusing, '000000'), 'wrong_code');
+  });
 }
