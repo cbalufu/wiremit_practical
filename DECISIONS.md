@@ -2,9 +2,32 @@
 
 A dated log: what was decided, why, and any change of mind.
 
-**Where things stand:** the design system, the dashboard and the wallet are done.
-Send is a placeholder screen. Identity has its first two steps, the document and
-the selfie check; the review and results are next.
+**Where things stand:** the design system, the dashboard, identity and the wallet
+are done. Send is a placeholder screen. Face and corner detection and the backend
+are mocked; the README lists what is real.
+
+## 16 Dec 2026
+
+### Identity review
+
+- **Step 3 shows the document and the selfie side by side before anything is
+  sent.** The person can start again for new photos, or send.
+- **The review is mocked in the fake API.** It decides at once: verified, in
+  review, or rejected with a reason. A debug switch picks which. Only the
+  document's kind and the photos' sizes are passed; nothing is kept.
+- **The decision is kept for the session, as a server would keep it,** so Home and
+  the Card tab show the new status once the flow closes. Restarting the app
+  starts over, which the README says.
+- **A rejection is a miss against the identity attempt limit;** a verified or
+  in-review answer clears it. No answer isn't the person's doing, so it isn't a
+  miss: the screen says so and offers to send again.
+- **A rejection says why and what to do differently.** A third one says when to
+  try again instead of offering a retry.
+- **An answer the app doesn't know is treated as no answer,** never as a
+  rejection, so it can't use up a try. An unknown reason is still a rejection,
+  with general advice.
+- **Closing the flow reloads the account,** so the card unlocks without a manual
+  refresh. The flow doesn't open Home itself: the tab shell owns that.
 
 ## 15 Dec 2026
 
