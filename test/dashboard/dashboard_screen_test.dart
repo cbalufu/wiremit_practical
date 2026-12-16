@@ -43,7 +43,7 @@ void main() {
   }
 
   testWidgets('shows placeholders, then the account', (tester) async {
-    await pumpDashboard(tester);
+    await pumpDashboard(tester, saved: {'balance_hidden': 'false'});
     expect(find.byType(WmSkeleton), findsWidgets);
 
     await waitForApi(tester);
@@ -58,7 +58,11 @@ void main() {
   });
 
   testWidgets('recovers from a failed load', (tester) async {
-    await pumpDashboard(tester, mode: FakeApiMode.offline);
+    await pumpDashboard(
+      tester,
+      mode: FakeApiMode.offline,
+      saved: {'balance_hidden': 'false'},
+    );
     await waitForApi(tester);
     expect(find.text('We couldn\'t load your account'), findsOneWidget);
     expect(find.text('USD 1,240.50'), findsNothing);
@@ -74,7 +78,7 @@ void main() {
   testWidgets('a refresh that fails keeps the account and says it is old', (
     tester,
   ) async {
-    await pumpDashboard(tester);
+    await pumpDashboard(tester, saved: {'balance_hidden': 'false'});
     await waitForApi(tester);
 
     setApiMode(tester, DashboardScreen, FakeApiMode.offline);
@@ -94,8 +98,10 @@ void main() {
     expect(find.text('See all'), findsNothing);
   });
 
-  testWidgets('a balance hidden last time never shows', (tester) async {
-    await pumpDashboard(tester, saved: {'balance_hidden': 'true'});
+  testWidgets('the balance is hidden at first launch until asked for', (
+    tester,
+  ) async {
+    await pumpDashboard(tester);
     await waitForApi(tester);
     expect(find.text('USD 1,240.50'), findsNothing);
 

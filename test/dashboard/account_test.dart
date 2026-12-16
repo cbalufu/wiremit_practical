@@ -104,7 +104,7 @@ void main() {
     });
   });
 
-  test('hiding the balance is remembered after a restart', () async {
+  test('the balance starts hidden, and showing it is remembered', () async {
     FlutterSecureStorage.setMockInitialValues({});
     Future<ProviderContainer> launch() async => ProviderContainer.test(
       overrides: [
@@ -113,11 +113,11 @@ void main() {
     );
 
     final first = await launch();
-    expect(first.read(balanceHiddenProvider), isFalse);
+    expect(first.read(balanceHiddenProvider), isTrue);
     first.read(balanceHiddenProvider.notifier).toggle();
     await pumpEventQueue();
 
     final second = await launch();
-    expect(second.read(balanceHiddenProvider), isTrue);
+    expect(second.read(balanceHiddenProvider), isFalse);
   });
 }

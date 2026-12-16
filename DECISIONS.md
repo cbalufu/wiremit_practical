@@ -29,6 +29,13 @@ are mocked; the README lists what is real.
 - **Closing the flow reloads the account,** so the card unlocks without a manual
   refresh. The flow doesn't open Home itself: the tab shell owns that.
 
+### Balance
+
+- **The balance is hidden until the person chooses to show it.** Before, it showed
+  on first launch, so anyone holding the phone saw it. Phones are often shared,
+  and the app has no lock of its own. Once shown, that choice is remembered, as
+  hiding it already was; card details still need the phone's own check every time.
+
 ## 15 Dec 2026
 
 ### Selfie screen
