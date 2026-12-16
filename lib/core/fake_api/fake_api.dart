@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../clock/clock.dart';
 import '../debug/debug_identity.dart';
+import '../debug/identity_review_mode.dart';
 import '../debug/wallet_check_mode.dart';
 import '../result/result.dart';
 import 'seeded_activity.dart';
@@ -24,6 +25,7 @@ class FakeApi {
     required this.mode,
     this.verifiedForDebug = _no,
     this.notEligibleForDebug = _no,
+    this.reviewForDebug = _verify,
     this.delay = const Duration(milliseconds: 800),
   });
 
@@ -36,6 +38,9 @@ class FakeApi {
 
   /// A debug switch: refuse the card for the phone's wallet.
   final bool Function() notEligibleForDebug;
+
+  /// A debug switch: how the identity review decides.
+  final IdentityReviewMode Function() reviewForDebug;
   final Duration delay;
 
   /// Fixed for the session so later pages line up with the first.
@@ -89,14 +94,22 @@ class FakeApi {
   /// Sends the document and the selfie for review.
   ///
   /// Mocked: only their kind and sizes are sent, nothing is kept, and the
-  /// review always verifies.
+  /// debug switch decides. A rejection leaves the status as it was.
   Future<Result<Map<String, Object?>>> submitIdentity({
     required String documentType,
     required int documentBytes,
     required int selfieBytes,
   }) => _answer(() async {
-    _identityStatus = 'verified';
-    return {'status': 'verified'};
+    switch (reviewForDebug()) {
+      case IdentityReviewMode.verified:
+        _identityStatus = 'verified';
+        return {'status': 'verified'};
+      case IdentityReviewMode.inReview:
+        _identityStatus = 'in_review';
+        return {'status': 'in_review'};
+      case IdentityReviewMode.rejected:
+        return {'status': 'rejected', 'reason': 'selfie_mismatch'};
+    }
   });
 
   Future<Result<T>> _answer<T>(Future<T> Function() body) async {
@@ -107,6 +120,8 @@ class FakeApi {
 }
 
 bool _no() => false;
+
+IdentityReviewMode _verify() => IdentityReviewMode.verified;
 
 class FakeApiModeSetting extends Notifier<FakeApiMode> {
   @override
@@ -130,5 +145,6 @@ final fakeApiProvider = Provider<FakeApi>(
         ref.read(debugIdentityProvider) == DebugIdentity.verified,
     notEligibleForDebug: () =>
         ref.read(walletCheckModeProvider) == WalletCheckMode.notEligible,
+    reviewForDebug: () => ref.read(identityReviewModeProvider),
   ),
 );

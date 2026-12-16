@@ -5,6 +5,7 @@ import 'package:wm_ui/tokens.dart';
 
 import '../../core/debug/debug_identity.dart';
 import '../../core/debug/identity_check_mode.dart';
+import '../../core/debug/identity_review_mode.dart';
 import '../../core/debug/selfie_check_mode.dart';
 import '../../core/debug/wallet_check_mode.dart';
 import '../../core/fake_api/fake_api.dart';
@@ -66,6 +67,16 @@ class DebugSwitches extends ConsumerWidget {
           },
           selected: ref.watch(selfieCheckModeProvider),
           onChanged: ref.read(selfieCheckModeProvider.notifier).select,
+        ),
+        const SizedBox(height: WmSpace.lg),
+        WmSegmentedControl(
+          options: const {
+            IdentityReviewMode.verified: 'Review verifies',
+            IdentityReviewMode.inReview: 'In review',
+            IdentityReviewMode.rejected: 'Rejects',
+          },
+          selected: ref.watch(identityReviewModeProvider),
+          onChanged: ref.read(identityReviewModeProvider.notifier).select,
         ),
         const SizedBox(height: WmSpace.lg),
         WmSegmentedControl(
