@@ -97,4 +97,30 @@ void main() {
     expect(await status(refusing, '123456'), 'not_eligible');
     expect(await status(refusing, '000000'), 'wrong_code');
   });
+
+  test('a submission is decided and Home then shows the new status', () async {
+    final fake = api();
+    final before = (await fake.getDashboard()) as Ok<Map<String, Object?>>;
+    expect(before.value['identity_status'], 'not_started');
+
+    final answer = await fake.submitIdentity(
+      documentType: 'passport',
+      documentBytes: 1000,
+      selfieBytes: 1000,
+    );
+    expect((answer as Ok<Map<String, Object?>>).value['status'], 'verified');
+
+    final after = (await fake.getDashboard()) as Ok<Map<String, Object?>>;
+    expect(after.value['identity_status'], 'verified');
+  });
+
+  test('offline, a submission fails', () async {
+    final fake = api(FakeApiMode.offline);
+    final answer = await fake.submitIdentity(
+      documentType: 'passport',
+      documentBytes: 1000,
+      selfieBytes: 1000,
+    );
+    expect(answer, isA<Failed<Map<String, Object?>>>());
+  });
 }

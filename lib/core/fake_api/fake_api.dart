@@ -41,9 +41,15 @@ class FakeApi {
   /// Fixed for the session so later pages line up with the first.
   late final DateTime _activityStart = now();
 
+  /// Set by a submission, and kept for the session as a server would keep it.
+  String? _identityStatus;
+
   Future<Result<Map<String, Object?>>> getDashboard() => _answer(() async {
     final json = await bundle.loadString('assets/data/dashboard.json');
     final dashboard = jsonDecode(json) as Map<String, Object?>;
+    if (_identityStatus case final status?) {
+      dashboard['identity_status'] = status;
+    }
     if (verifiedForDebug()) dashboard['identity_status'] = 'verified';
     return dashboard;
   });
@@ -78,6 +84,19 @@ class FakeApi {
     if (code == '000000') return {'status': 'wrong_code'};
     if (notEligibleForDebug()) return {'status': 'not_eligible'};
     return {'status': 'added'};
+  });
+
+  /// Sends the document and the selfie for review.
+  ///
+  /// Mocked: only their kind and sizes are sent, nothing is kept, and the
+  /// review always verifies.
+  Future<Result<Map<String, Object?>>> submitIdentity({
+    required String documentType,
+    required int documentBytes,
+    required int selfieBytes,
+  }) => _answer(() async {
+    _identityStatus = 'verified';
+    return {'status': 'verified'};
   });
 
   Future<Result<T>> _answer<T>(Future<T> Function() body) async {
