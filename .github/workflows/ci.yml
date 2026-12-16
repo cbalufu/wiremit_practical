@@ -37,3 +37,33 @@ jobs:
       - name: Test wm_ui
         working-directory: packages/wm_ui
         run: flutter test
+
+  apk:
+    # A debug build, so the debug switches on the Profile tab are there for
+    # trying each path on a phone. 64-bit ARM only, to keep the download small.
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Build the debug APK
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build apk --debug --target-platform android-arm64 --split-per-abi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wiremit-debug-arm64
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
+          retention-days: 14
