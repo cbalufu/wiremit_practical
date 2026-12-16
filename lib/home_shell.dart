@@ -36,7 +36,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void _verify() => Navigator.of(context).push(
     MaterialPageRoute<void>(
       fullscreenDialog: true,
-      builder: (_) => const IdentityFlow(),
+      builder: (flowContext) => IdentityFlow(
+        onFinished: () {
+          Navigator.of(flowContext).pop();
+          // The status may have changed: Home and the card read it again.
+          ref.invalidate(accountViewModelProvider);
+        },
+      ),
     ),
   );
 
