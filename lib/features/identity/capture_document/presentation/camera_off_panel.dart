@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:wm_ui/components.dart';
 
-import 'capture_document_state.dart';
+import '../../../../core/camera/camera_off_reason.dart';
 
 /// Takes the camera's place and offers the way to turn it on.
 class CameraOffPanel extends StatelessWidget {

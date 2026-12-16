@@ -2,11 +2,111 @@
 
 A dated log: what was decided, why, and any change of mind.
 
-**Where things stand:** the design system and the dashboard are done. Send, Card
-and Verify identity are placeholder screens. The attempt limiter that identity and
-wallet will share is ready. Identity and liveness are next.
+**Where things stand:** the design system, the dashboard, identity and the wallet
+are done. Send is a placeholder screen. Face and corner detection and the backend
+are mocked; the README lists what is real.
+
+## 16 Dec 2026
+
+### Identity review
+
+- **Step 3 shows the document and the selfie side by side before anything is
+  sent.** The person can start again for new photos, or send.
+- **The review is mocked in the fake API.** It decides at once: verified, in
+  review, or rejected with a reason. A debug switch picks which. Only the
+  document's kind and the photos' sizes are passed; nothing is kept.
+- **The decision is kept for the session, as a server would keep it,** so Home and
+  the Card tab show the new status once the flow closes. Restarting the app
+  starts over, which the README says.
+- **A rejection is a miss against the identity attempt limit;** a verified or
+  in-review answer clears it. No answer isn't the person's doing, so it isn't a
+  miss: the screen says so and offers to send again.
+- **A rejection says why and what to do differently.** A third one says when to
+  try again instead of offering a retry.
+- **An answer the app doesn't know is treated as no answer,** never as a
+  rejection, so it can't use up a try. An unknown reason is still a rejection,
+  with general advice.
+- **Closing the flow reloads the account,** so the card unlocks without a manual
+  refresh. The flow doesn't open Home itself: the tab shell owns that.
+
+### Balance
+
+- **The balance is hidden until the person chooses to show it.** Before, it showed
+  on first launch, so anyone holding the phone saw it. Phones are often shared,
+  and the app has no lock of its own. Once shown, that choice is remembered, as
+  hiding it already was; card details still need the phone's own check every time.
+
+## 15 Dec 2026
+
+### Selfie screen
+
+- **Face detection is simulated, as the brief allows.** The simulated person looks
+  ahead for a moment, then does each pose. It reports through a stream, like the
+  corner scan, so a real detector reading camera frames could replace it without
+  touching the screen.
+- **The front camera, and the same permission steps as the document.** The
+  explanation sheet, the reason the camera is off and the trip to settings are
+  shared. The selfie's own wording leaves out uploading, which it can't offer.
+- **The timer starts when the person taps Start, not when the camera opens.** A
+  short "Get ready" view shows the preview and three tips first.
+- **A held pose is acknowledged** with "That's it, hold still", so the person
+  doesn't move on before the hold counts.
+- **A timeout or a fail counts as a miss against the identity attempt limit.**
+  Leaving the app mid-check, a camera that won't start or a photo that fails
+  doesn't: none of those is the person's doing. A pass clears the count.
+- **Each miss says what to do differently,** with the tries left: move sooner for
+  a timeout, stay in the oval for a lost face, find a spot alone for a second
+  face.
+- **The selfie is taken after the last pose, kept in memory, and the camera's
+  copy is deleted,** as for the document.
+- **A debug switch** makes the check pass, time out or see a second face.
+
+### Wallet
+
+- **Only a verified customer can add the card.** The button stays visible with a
+  lock, says why, and links to verification. While identity is in review it says
+  that instead, with no link.
+- **Wrong codes count against a "wallet" attempt limit,** the same rule as identity
+  but counted separately. `000000` is the one wrong code. A call that gets no
+  answer, or an answer the app doesn't know, never counts as a miss.
+- **A wrong code sends a new one,** and the resend button waits 30 seconds after
+  each code.
+- **A card that isn't eligible ends the flow with no retry,** because trying again
+  wouldn't help. The right code still clears the wrong-code count.
+- **An added card is remembered** in secure storage, and the button becomes an
+  "In Google Wallet" or "In Apple Wallet" chip, so it's never offered twice.
+- **Card details need a fingerprint, a face or the phone's own passcode.**
+  Biometrics aren't required: the passcode is just as strong and works for
+  everyone. A phone with no screen lock can't show them.
+- **Details hide after 30 seconds, when the app is left, and on every launch.**
+  On iOS they also hide when the app goes inactive, so the app switcher never
+  shows them. Nothing about them is saved.
+- **Screenshots and screen recording are blocked on Android,** which also blanks the
+  app in the switcher. It applies to the whole app, not just the card, because the
+  balance is on screen too.
+- **`local_auth` was added** for the fingerprint, face and passcode check. It is
+  the Flutter team's own package and on the brief's list.
+- **Two debug switches:** "Verified" unlocks the card without a verification, and
+  "Not eligible" makes the bank refuse the card.
 
 ## 14 Dec 2026
+
+### Selfie prompts
+
+- **Four prompts: turn left and turn right every time, then one of look up or look
+  down, and one of blink or smile, in a shuffled order.** Both sides of the face are
+  always seen, and the order can't be learned in advance.
+- **The picker takes an optional random source.** Tests pass a seeded one and check
+  every rule over 200 orders, so a broken rule can't pass on one lucky draw.
+- **Left and right are the person's own,** not the mirrored preview's.
+- **Each prompt has 8 seconds, counted from when it's shown, and the pose must be
+  held for 1 second.** A flick past the pose doesn't count, and breaking the pose
+  starts the hold again. Running out of time is a timeout, not a fail.
+- **A check fails for two things only: a second face in the frame, at once, or the
+  face out of frame for more than 1.5 seconds.** The short grace covers a turn that
+  goes a little too far. A wrong pose isn't a fail; it just doesn't count.
+- **The session is a plain immutable class with time passed in.** Tests set exact
+  times, and the screen feeds it the detector's readings.
 
 ### Attempt limiter
 

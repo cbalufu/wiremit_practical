@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Wiremit uses Face ID to confirm it's you before showing your card details.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Wiremit uses the camera to photograph your document and take a quick selfie, to confirm it's you.</string>
 	<key>UIApplicationSceneManifest</key>

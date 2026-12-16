@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wire/core/debug/identity_review_mode.dart';
 import 'package:wire/core/fake_api/fake_api.dart';
 import 'package:wire/core/fake_api/seeded_activity.dart';
 import 'package:wire/core/result/result.dart';
@@ -55,5 +56,104 @@ void main() {
       await offline.getActivity(offset: 0, limit: 50),
       isA<Failed<Object?>>(),
     );
+  });
+
+  Future<Map<String, Object?>> dashboard(FakeApi api) async =>
+      (await api.getDashboard() as Ok<Map<String, Object?>>).value;
+
+  test('identity comes from the data unless debug says verified', () async {
+    expect((await dashboard(api()))['identity_status'], 'not_started');
+
+    final verified = FakeApi(
+      bundle: rootBundle,
+      now: () => now,
+      mode: () => FakeApiMode.normal,
+      verifiedForDebug: () => true,
+      delay: Duration.zero,
+    );
+    expect((await dashboard(verified))['identity_status'], 'verified');
+  });
+
+  test('card details are the sample card, ending 4417', () async {
+    final secrets =
+        (await api().getCardSecrets() as Ok<Map<String, Object?>>).value;
+    expect(secrets['number'], endsWith('4417'));
+    expect(secrets['expiry'], '08/29');
+  });
+
+  test('refuses the card only when debug says it is not eligible', () async {
+    Future<Object?> status(FakeApi api, String code) async =>
+        (await api.addCardToWallet(
+          code: code,
+        ) as Ok<Map<String, Object?>>).value['status'];
+
+    final refusing = FakeApi(
+      bundle: rootBundle,
+      now: () => now,
+      mode: () => FakeApiMode.normal,
+      notEligibleForDebug: () => true,
+      delay: Duration.zero,
+    );
+    expect(await status(api(), '123456'), 'added');
+    expect(await status(refusing, '123456'), 'not_eligible');
+    expect(await status(refusing, '000000'), 'wrong_code');
+  });
+
+  test('a submission is decided and Home then shows the new status', () async {
+    final fake = api();
+    final before = (await fake.getDashboard()) as Ok<Map<String, Object?>>;
+    expect(before.value['identity_status'], 'not_started');
+
+    final answer = await fake.submitIdentity(
+      documentType: 'passport',
+      documentBytes: 1000,
+      selfieBytes: 1000,
+    );
+    expect((answer as Ok<Map<String, Object?>>).value['status'], 'verified');
+
+    final after = (await fake.getDashboard()) as Ok<Map<String, Object?>>;
+    expect(after.value['identity_status'], 'verified');
+  });
+
+  test('offline, a submission fails', () async {
+    final fake = api(FakeApiMode.offline);
+    final answer = await fake.submitIdentity(
+      documentType: 'passport',
+      documentBytes: 1000,
+      selfieBytes: 1000,
+    );
+    expect(answer, isA<Failed<Map<String, Object?>>>());
+  });
+
+  test('the debug switch can ask for more time or reject', () async {
+    Future<(Object?, Object?)> review(IdentityReviewMode mode) async {
+      final fake = FakeApi(
+        bundle: rootBundle,
+        now: () => now,
+        mode: () => FakeApiMode.normal,
+        reviewForDebug: () => mode,
+        delay: Duration.zero,
+      );
+      final answer = await fake.submitIdentity(
+        documentType: 'passport',
+        documentBytes: 1000,
+        selfieBytes: 1000,
+      );
+      final home = (await fake.getDashboard()) as Ok<Map<String, Object?>>;
+      return (
+        (answer as Ok<Map<String, Object?>>).value['status'],
+        home.value['identity_status'],
+      );
+    }
+
+    expect(await review(IdentityReviewMode.inReview), (
+      'in_review',
+      'in_review',
+    ));
+    // A rejection leaves Home as it was.
+    expect(await review(IdentityReviewMode.rejected), (
+      'rejected',
+      'not_started',
+    ));
   });
 }

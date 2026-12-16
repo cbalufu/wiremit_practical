@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- Fingerprint or face before card details are shown. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <!-- The camera package also asks for these. Photos only need the camera. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
