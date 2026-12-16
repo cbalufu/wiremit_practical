@@ -61,9 +61,11 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           flutter build apk --debug --target-platform android-arm64 --split-per-abi
+          mv build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk wiremit-debug-arm64.apk
 
-      - uses: actions/upload-artifact@v4
+      # Not zipped, so a phone can install the download as it is.
+      - uses: actions/upload-artifact@v7
         with:
-          name: wiremit-debug-arm64
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
+          path: wiremit-debug-arm64.apk
+          archive: false
           retention-days: 14
